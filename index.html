@@ -113,25 +113,34 @@
         conic-gradient(from 225deg at 82% -8%, transparent 0deg, rgba(199, 125, 255, 0.24) 18deg, transparent 36deg);
     }
 
-    .topbar { position: sticky; top: 0; z-index: 60; backdrop-filter: blur(16px); background: rgba(7, 5, 17, 0.86); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); width: 100%; }
-    .topbar-inner { max-width: 1040px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+      backdrop-filter: blur(16px); background: rgba(7, 5, 17, 0.92);
+      border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); width: 100%;
+    }
+    .topbar-inner { max-width: 1040px; margin: 0 auto; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
     .brand { font-family: var(--font-display); font-style: italic; font-weight: 700; letter-spacing: 0.14em; font-size: 1.32rem; display: flex; align-items: center; text-shadow: 0 0 18px rgba(199, 125, 255, 0.7); white-space: nowrap; flex-shrink: 0; }
-    .nav { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav { flex: 1 1 100%; width: 100%; display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .nav::-webkit-scrollbar { display: none; }
-    .nav a { font-family: var(--font-display); font-style: italic; color: var(--ink-sub); text-decoration: none; font-size: 0.98rem; font-weight: 600; letter-spacing: 0.1em; padding: 6px 10px; border-radius: 999px; transition: 0.18s ease; white-space: nowrap; flex-shrink: 0; }
+    .nav a { font-family: var(--font-display); font-style: italic; color: var(--ink-sub); text-decoration: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 999px; transition: 0.18s ease; white-space: nowrap; flex-shrink: 0; }
     .nav a:hover, .nav a:focus-visible { color: #fff; background: rgba(138, 43, 226, 0.34); }
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+
     .top-btn-auth, .top-btn-guide {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
       border: 1px solid rgba(224, 170, 255, 0.55);
-      background: linear-gradient(135deg, rgba(138, 43, 226, 0.52), rgba(90, 24, 154, 0.58));
+      background: linear-gradient(135deg, rgba(138, 43, 226, 0.62), rgba(90, 24, 154, 0.68));
       color: #fff; font-size: 0.78rem; font-weight: 800; white-space: nowrap;
-      box-shadow: 0 0 16px rgba(138, 43, 226, 0.28);
+      box-shadow: 0 0 16px rgba(138, 43, 226, 0.32); backdrop-filter: blur(8px);
     }
-    .top-btn-auth.is-synced { border-color: rgba(52, 211, 153, 0.7); background: rgba(52, 211, 153, 0.18); color: #a7f3d0; box-shadow: none; }
+    .top-btn-auth.is-synced { border-color: rgba(52, 211, 153, 0.7); background: rgba(52, 211, 153, 0.22); color: #a7f3d0; box-shadow: none; }
     .top-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--wait-amber); flex-shrink: 0; }
     .top-btn-auth.is-synced .top-dot { background: var(--win-green); box-shadow: 0 0 8px var(--win-green); }
     .top-btn-guide { font-family: var(--font-display); font-style: italic; letter-spacing: 0.12em; font-size: 0.92rem; }
+
+    .floating-actions {
+      display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+      padding-top: 10px; margin-bottom: 6px; position: relative; z-index: 5;
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center;
@@ -164,11 +173,15 @@
     .guide-merit { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(138, 43, 226, 0.16); border: 1px solid rgba(224, 170, 255, 0.3); }
     .guide-merit-title { font-size: 0.8rem; font-weight: 800; color: #f3e8ff; margin-bottom: 4px; }
 
-    section[id] { scroll-margin-top: 72px; }
-    .stage-wrap { position: relative; z-index: 2; width: 100%; max-width: 1040px; margin: 18px auto 64px; padding: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    section[id] { scroll-margin-top: 104px; }
+    .stage-wrap {
+      position: relative; z-index: 2; width: 100%; max-width: 1040px;
+      margin: calc(92px + env(safe-area-inset-top)) auto 64px;
+      padding: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
+    }
 
     .hero {
-      position: relative; overflow: hidden; border-radius: var(--radius-xl); padding: 28px 18px 22px;
+      position: relative; overflow: hidden; border-radius: var(--radius-xl); padding: 26px 16px 22px;
       border: 1px solid rgba(199, 125, 255, 0.48);
       background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.34), transparent 58%), linear-gradient(160deg, rgba(33, 14, 68, 0.82), rgba(11, 7, 26, 0.88));
       backdrop-filter: blur(12px);
@@ -179,23 +192,46 @@
     .pill-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--nogi-soft); box-shadow: 0 0 12px var(--nogi-light); animation: pulse 1.6s infinite ease-in-out; flex-shrink: 0; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
     .hero h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: 1.02; letter-spacing: 0.14em; text-shadow: 0 0 28px rgba(199, 125, 255, 0.55), 0 4px 20px rgba(0, 0, 0, 0.65); }
-    .hero-lead { margin: 10px 0 16px; color: var(--ink-sub); font-size: 0.9rem; }
+    .hero-lead { margin: 10px 0 8px; color: var(--ink-sub); font-size: 0.9rem; }
     .tag-venue { color: #e9c4ff; font-weight: 700; font-style: italic; }
     .tag-stream { color: #ffffff; font-weight: 700; font-style: italic; }
-    .selector-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 18px; }
+    .select-hint {
+      display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700;
+      color: var(--nogi-soft); margin: 0 0 8px;
+    }
+    .selector-row { position: relative; margin-bottom: 18px; }
+    .selector-row select {
+      appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+    }
+    .selector-row::after {
+      content: "▼"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 0.75rem; color: var(--nogi-soft); pointer-events: none;
+    }
     select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], textarea { width: 100%; max-width: 100%; min-height: 42px; padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid rgba(199, 125, 255, 0.48); background: rgba(8, 5, 18, 0.88); color: #fff; font-family: var(--font-body); font-size: 15px; backdrop-filter: blur(8px); }
     select:focus, input:focus, textarea:focus { outline: none; border-color: var(--nogi-soft); box-shadow: 0 0 0 2px rgba(199, 125, 255, 0.25); }
     textarea { min-height: 68px; resize: vertical; }
-    .countdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .time-box { position: relative; overflow: hidden; border-radius: var(--radius-lg); padding: 16px 8px 14px; text-align: center; background: repeating-linear-gradient(0deg, rgba(224, 170, 255, 0.035) 0px, rgba(224, 170, 255, 0.035) 1px, transparent 1px, transparent 4px), rgba(7, 4, 18, 0.82); border: 1px solid rgba(199, 125, 255, 0.48); box-shadow: 0 0 26px rgba(138, 43, 226, 0.28) inset; backdrop-filter: blur(8px); }
+
+    .quick-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; width: 100%; }
+    .quick-label { font-size: 0.72rem; font-weight: 700; color: var(--nogi-soft); padding-left: 2px; }
+    input[type="datetime-local"] {
+      -webkit-appearance: none; appearance: none; display: block;
+      width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+      overflow: hidden; height: 42px; line-height: 42px; padding: 0 12px;
+    }
+
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .time-box { position: relative; overflow: hidden; border-radius: 14px; padding: 12px 4px 10px; text-align: center; background: repeating-linear-gradient(0deg, rgba(224, 170, 255, 0.035) 0px, rgba(224, 170, 255, 0.035) 1px, transparent 1px, transparent 4px), rgba(7, 4, 18, 0.82); border: 1px solid rgba(199, 125, 255, 0.48); box-shadow: 0 0 26px rgba(138, 43, 226, 0.28) inset; backdrop-filter: blur(8px); }
     .time-box::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--nogi-deep), var(--nogi-purple), var(--nogi-soft)); }
-    .time-num { font-family: var(--font-display); font-style: italic; font-size: clamp(2.5rem, 8vw, 4.15rem); font-weight: 700; line-height: 1.0; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 18px rgba(199, 125, 255, 0.65), 0 0 36px rgba(138, 43, 226, 0.48); }
-    .time-unit { font-family: var(--font-display); font-style: italic; margin-top: 6px; font-size: 0.95rem; letter-spacing: 0.2em; color: var(--ink-sub); font-weight: 600; }
+    .time-num { font-family: var(--font-display); font-style: italic; font-size: clamp(1.75rem, 7vw, 4.15rem); font-weight: 700; line-height: 1.0; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; color: #fff; text-shadow: 0 0 18px rgba(199, 125, 255, 0.65), 0 0 36px rgba(138, 43, 226, 0.48); }
+    .time-unit { font-family: var(--font-display); font-style: italic; margin-top: 4px; font-size: clamp(0.65rem, 2.6vw, 0.95rem); letter-spacing: 0.1em; color: var(--ink-sub); font-weight: 600; }
+
     .arena-banner { position: relative; margin-top: 18px; min-height: 124px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid rgba(224, 170, 255, 0.4); background: linear-gradient(120deg, rgba(13, 6, 30, 0.9), rgba(90, 24, 154, 0.45)); backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px 16px 54px; gap: 10px; }
     .penlight-sea { position: absolute; inset: auto 0 0 0; height: 48px; background-image: radial-gradient(2.2px 2.2px at 8% 70%, #f3d9ff 99%, transparent), radial-gradient(2.6px 2.6px at 16% 45%, #c77dff 99%, transparent), radial-gradient(2px 2px at 24% 80%, #ffffff 99%, transparent), radial-gradient(2.6px 2.6px at 33% 52%, #9d4edd 99%, transparent), radial-gradient(2.2px 2.2px at 42% 72%, #e0aaff 99%, transparent), radial-gradient(2.6px 2.6px at 51% 40%, #c77dff 99%, transparent), radial-gradient(2.2px 2.2px at 60% 78%, #8a2be2 99%, transparent), radial-gradient(2.5px 2.5px at 69% 50%, #ffffff 99%, transparent), radial-gradient(2.2px 2.2px at 78% 74%, #d8b4fe 99%, transparent), radial-gradient(2.6px 2.6px at 87% 46%, #a855f7 99%, transparent), radial-gradient(2px 2px at 94% 76%, #e0aaff 99%, transparent); background-size: 240px 48px; background-repeat: repeat-x; opacity: 0.95; pointer-events: none; }
     .banner-title { position: relative; z-index: 1; font-family: var(--font-display); font-style: italic; font-size: clamp(1.55rem, 5vw, 2.25rem); font-weight: 700; letter-spacing: 0.14em; overflow-wrap: anywhere; }
-    .banner-sub { position: relative; z-index: 1; font-size: 0.82rem; color: var(--ink-sub); margin-top: 2px; overflow-wrap: anywhere; }
+    .banner-sub { position: relative; z-index: 1; font-size: 0.84rem; color: var(--ink-sub); margin-top: 2px; line-height: 1.55; overflow-wrap: anywhere; }
+    .banner-sub-time { display: block; margin-top: 2px; color: #f3e8ff; font-weight: 700; }
     .banner-clock { position: relative; z-index: 1; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px; background: rgba(7, 5, 17, 0.85); border: 1px solid var(--border); max-width: 100%; overflow-wrap: anywhere; }
+
     .section { background: var(--arena-panel); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 18px 14px; backdrop-filter: blur(14px); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45); }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .section h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.16rem, 3.8vw, 1.42rem); font-weight: 900; letter-spacing: 0.06em; display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere; }
@@ -208,7 +244,6 @@
     .sched-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.83rem; color: var(--ink-sub); overflow-wrap: anywhere; }
     .guest-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; font-style: italic; background: rgba(224, 170, 255, 0.16); border: 1px solid rgba(224, 170, 255, 0.35); color: #ffffff; }
 
-    /* 各公演カード内の Team EFFORT / Team SMILE 折りたたみ */
     .team-details-inline {
       margin-top: 6px; border: 1px solid rgba(224, 170, 255, 0.32); border-radius: 10px;
       background: rgba(10, 6, 24, 0.45); padding: 8px 12px;
@@ -241,17 +276,12 @@
     .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .status-select { width: auto; min-height: 28px; padding: 2px 8px; font-size: 0.76rem; font-weight: 800; border-radius: 999px; cursor: pointer; }
-    .status-select.st-plan { background: rgba(138, 43, 226, 0.42); border-color: var(--nogi-soft); color: #fff; }
-    .status-select.st-stream { background: rgba(56, 189, 248, 0.24); border-color: #7dd3fc; color: #e0f2fe; }
-    .status-select.st-done { background: rgba(52, 211, 153, 0.22); border-color: var(--win-green); color: #a7f3d0; }
-    .status-select.st-skip { background: rgba(148, 163, 184, 0.2); border-color: #94a3b8; color: #cbd5e1; }
     .status-select.lt-plan { background: rgba(148, 163, 184, 0.2); border-color: #94a3b8; color: #e2e8f0; }
     .status-select.lt-wait { background: rgba(251, 191, 36, 0.22); border-color: var(--wait-amber); color: #fef3c7; }
     .status-select.lt-win { background: rgba(52, 211, 153, 0.28); border-color: var(--win-green); color: #d1fae5; }
     .status-select.lt-lose { background: rgba(251, 113, 133, 0.22); border-color: var(--lose-rose); color: #ffe4e6; }
     .meta-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .meta-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(224, 170, 255, 0.2); color: #f3e8ff; }
-    .memo-box { padding: 7px 10px; border-radius: 8px; background: rgba(7, 4, 18, 0.65); border-left: 3px solid var(--nogi-light); font-size: 0.8rem; color: #e9d5ff; white-space: pre-wrap; }
 
     .gen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
     .gen-card { border: 1px solid rgba(224, 170, 255, 0.22); border-radius: var(--radius-lg); background: rgba(138, 43, 226, 0.09); overflow: hidden; }
@@ -309,12 +339,18 @@
     .site-footer a { color: var(--nogi-soft); text-decoration: underline; }
 
     @media (min-width: 700px) {
-      .stage-wrap { padding: 0 20px; margin: 24px auto 76px; gap: 22px; }
+      section[id] { scroll-margin-top: 76px; }
+      .topbar-inner { flex-wrap: nowrap; padding: 10px 14px; }
+      .nav { flex: 1; width: auto; justify-content: flex-end; padding-bottom: 0; }
+      .nav a { font-size: 0.98rem; padding: 6px 10px; }
+      .stage-wrap { padding: 0 20px; margin: calc(76px + env(safe-area-inset-top)) auto 76px; gap: 22px; }
       .guide-grid { grid-template-columns: minmax(0, 1fr); }
       .hero { padding: 36px 28px 28px; }
       .section { padding: 26px; }
-      .countdown-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-      .quick-bar { grid-template-columns: 2fr 1.2fr 1.4fr auto; align-items: center; }
+      .countdown-grid { gap: 12px; }
+      .time-box { padding: 16px 8px 14px; border-radius: var(--radius-lg); }
+      .time-unit { letter-spacing: 0.2em; margin-top: 6px; }
+      .quick-bar { grid-template-columns: 2fr 1.2fr 1.4fr auto; align-items: end; }
       .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
       .arena-banner { flex-direction: row; align-items: flex-start; padding: 18px 20px 58px; }
       .gen-grid { grid-template-columns: minmax(0, 1fr); }
@@ -344,17 +380,12 @@
       <nav class="nav" aria-label="ページ内ナビゲーション">
         <a href="#sec-countdown">COUNTDOWN</a>
         <a href="#sec-schedule">SCHEDULE</a>
-        <a href="#sec-live-mgr">LIVE MGR</a>
         <a href="#sec-lottery">TICKETS</a>
         <a href="#sec-penlight">PENLIGHT</a>
         <a href="#sec-songs">SONGS</a>
         <a href="#sec-check">ITEMS</a>
         <a href="#sec-links">LINKS</a>
       </nav>
-      <div class="top-actions">
-        <button type="button" class="top-btn-auth" id="openAuthModalBtn"><span class="top-dot"></span><span id="topAuthLabel">ログイン / 新規登録</span></button>
-        <button type="button" class="top-btn-guide" id="openGuideModalBtn">GUIDE</button>
-      </div>
     </div>
   </header>
 
@@ -396,13 +427,12 @@
         <div class="guide-box">
           <h3>❷ ログイン / 新規登録方法</h3>
           <ol>
-            <li>右上の<strong>ログイン / 新規登録</strong>を開き、<strong>新規登録</strong>タブでメールアドレスとパスワード（8文字以上）を入力して送信。</li>
+            <li>カード右上の<strong>ログイン / 新規登録</strong>を開き、<strong>新規登録</strong>タブでメールアドレスとパスワード（8文字以上）を入力して送信。</li>
             <li>届いた確認メールのリンクを押して認証完了後、<strong>ログイン</strong>タブからログイン。</li>
           </ol>
           <div class="guide-merit">
             <div class="guide-merit-title">新規登録・ログインするとできること</div>
             <ul>
-              <li><strong>自分専用のライブ履歴・参戦予定の保存</strong>（座席番号・チケット費用・セトリやMCの感想メモも記録）</li>
               <li><strong>チケット抽選の当落管理</strong>（申込先行ごとの結果待ち・当選・落選の記録と当選率の自動集計）</li>
               <li><strong>持ち物チェック状態の保存</strong>（遠征やライブ当日の準備状況をそのまま保持）</li>
               <li><strong>スマホ・PC間でのデータ同期</strong>（同じアカウントでログインすれば別の端末からも閲覧・編集可能）</li>
@@ -410,11 +440,10 @@
           </div>
         </div>
         <div class="guide-box">
-          <h3>❸ ライブ・チケット登録方法</h3>
+          <h3>❸ チケット登録方法</h3>
           <ol>
-            <li><strong>詳細追加</strong>（または1行入力バー）から公演名・会場・日時・座席やメモを入力して登録。</li>
-            <li><strong>チケット管理</strong>で申込先行を登録し、結果が出たらステータスを<strong>当選 / 落選</strong>に更新。</li>
-            <li><strong>当選</strong>になったら<strong>参戦に追加</strong>を押すと、ライブ管理の参戦予定へそのまま反映。</li>
+            <li><strong>詳細追加</strong>（または1行入力バー）から先行名・公演名・当落発表日時を入力して登録。</li>
+            <li>結果が出たらステータスを<strong>当選 / 落選</strong>に更新。</li>
           </ol>
         </div>
       </div>
@@ -422,10 +451,16 @@
   </div>
 
   <div class="stage-wrap">
+    <div class="floating-actions">
+      <button type="button" class="top-btn-auth" id="openAuthModalBtn"><span class="top-dot"></span><span id="topAuthLabel">ログイン / 新規登録</span></button>
+      <button type="button" class="top-btn-guide" id="openGuideModalBtn">GUIDE</button>
+    </div>
+
     <section class="hero reveal" id="sec-countdown">
       <div class="hero-top"><span class="pill" id="venuePill">ARENA STAGE</span><span class="pill pill-live" id="liveBadge">AUTO SYNC</span></div>
       <h1>NEXT LIVE</h1>
       <p class="hero-lead">今後のスケジュール自動更新（<span class="tag-venue">現地参戦</span> / <span class="tag-stream">配信視聴</span>）</p>
+      <div class="select-hint">▼ タップして表示する公演を切り替えられます</div>
       <div class="selector-row"><select id="targetSelect" aria-label="対象公演"></select></div>
       <div class="countdown-grid" aria-live="polite">
         <div class="time-box"><div class="time-num" id="cdDays">00</div><div class="time-unit">DAYS</div></div>
@@ -445,40 +480,6 @@
       <div class="schedule-list" id="scheduleBody"></div>
     </section>
 
-    <section class="section reveal" id="sec-live-mgr">
-      <div class="section-head"><h2>ライブ管理</h2><button type="button" class="btn-primary" id="toggleLiveFormBtn">詳細追加</button></div>
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">参戦予定 / 配信</div><div class="kpi-val" id="kpiLivePlan">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">参戦済</div><div class="kpi-val is-win" id="kpiLiveDone">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">登録数</div><div class="kpi-val" id="kpiLiveTotal">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">累計費用</div><div class="kpi-val" id="kpiLiveCost">¥0</div></div>
-      </div>
-      <form class="quick-bar" id="liveQuickForm">
-        <input type="text" id="lqTitle" placeholder="公演名（例：15th YEAR BIRTHDAY LIVE at ARIAKE ARENA）" required />
-        <input type="text" id="lqVenue" placeholder="会場（例：有明アリーナ）" required />
-        <input type="datetime-local" id="lqStart" required />
-        <button type="submit" class="btn-primary">＋ 追加</button>
-      </form>
-      <form class="editor-panel" id="liveForm">
-        <input type="hidden" id="liveEditId" />
-        <div class="form-grid">
-          <div class="form-field"><label for="liveTitle">公演タイトル *</label><input type="text" id="liveTitle" required /></div>
-          <div class="form-field"><label for="liveVenue">会場 / 視聴方法 *</label><input type="text" id="liveVenue" required /></div>
-          <div class="form-field"><label for="liveStart">開演日時 *</label><input type="datetime-local" id="liveStart" required /></div>
-          <div class="form-field"><label for="liveStatus">ステータス</label><select id="liveStatus"><option value="plan">参戦予定</option><option value="stream">配信視聴</option><option value="done">参戦済</option><option value="skip">見送り</option></select></div>
-          <div class="form-field"><label for="liveSeat">座席番号</label><input type="text" id="liveSeat" placeholder="例：アリーナB3ブロック 12番" /></div>
-          <div class="form-field"><label for="liveCost">費用（円）</label><input type="number" id="liveCost" min="0" step="100" placeholder="0" /></div>
-          <div class="form-field"><label for="liveMemo">セトリ・MC・感想メモ</label><textarea id="liveMemo" placeholder="メモを残せます"></textarea></div>
-        </div>
-        <div class="form-actions"><button type="button" class="btn-ghost" id="cancelLiveFormBtn">キャンセル</button><button type="submit" class="btn-primary">保存</button></div>
-      </form>
-      <div class="toolbar-row">
-        <div class="tab-group" id="liveFilterTabs"><button type="button" class="tab-btn active" data-filter="all">すべて</button><button type="button" class="tab-btn" data-filter="upcoming">参戦予定・配信</button><button type="button" class="tab-btn" data-filter="done">参戦済</button></div>
-        <span class="note" id="liveMgrCountNote">0件</span>
-      </div>
-      <div class="schedule-list" id="liveMgrBody"></div>
-    </section>
-
     <section class="section reveal" id="sec-lottery">
       <div class="section-head"><h2>チケット管理</h2><button type="button" class="btn-primary" id="toggleLotFormBtn">詳細追加</button></div>
       <div class="kpi-grid">
@@ -488,9 +489,18 @@
         <div class="kpi-card"><div class="kpi-label">結果待ち</div><div class="kpi-val is-wait" id="kpiLotWait">0</div></div>
       </div>
       <form class="quick-bar" id="lotQuickForm">
-        <input type="text" id="tqRound" placeholder="先行名（例：モバイル1次）" required />
-        <input type="text" id="tqEvent" placeholder="公演名（例：15th YEAR BIRTHDAY LIVE）" required />
-        <input type="datetime-local" id="tqResult" />
+        <div class="quick-field">
+          <span class="quick-label">先行名</span>
+          <input type="text" id="tqRound" placeholder="例：モバイル1次" required />
+        </div>
+        <div class="quick-field">
+          <span class="quick-label">公演名</span>
+          <input type="text" id="tqEvent" placeholder="例：15th YEAR BIRTHDAY LIVE" required />
+        </div>
+        <div class="quick-field">
+          <span class="quick-label">当落発表日時（任意）</span>
+          <input type="datetime-local" id="tqResult" />
+        </div>
         <button type="submit" class="btn-primary">＋ 申込登録</button>
       </form>
       <form class="editor-panel" id="lotForm">
@@ -607,9 +617,6 @@
         }
       } catch (_) { sb = null; }
 
-      /* =========================================================
-         全会場設定（実在するWikimedia CommonsファイルURL）
-         ========================================================= */
       const VENUE_CONFIG = [
         {
           id: "budokan",
@@ -693,11 +700,11 @@
           name: "ポートメッセなごや 第1展示館",
           keywords: ["ポートメッセなごや"],
           officialUrl: "https://portmesse.com/",
-          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Port_Messe_Nagoya_Hall_1.jpg?width=1600",
-          creditText: "「Port Messe Nagoya」",
-          licenseName: "CC BY-SA 4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Port_Messe_Nagoya"
+          photoUrl: "https://upload.wikimedia.org/wikipedia/commons/1/16/%E3%83%9D%E3%83%BC%E3%83%88%E3%83%A1%E3%83%83%E3%82%BB%E3%81%AA%E3%81%94%E3%82%84_-_panoramio.jpg",
+          creditText: "「ポートメッセなごや - panoramio.jpg」",
+          licenseName: "CC BY 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:%E3%83%9D%E3%83%BC%E3%83%88%E3%83%A1%E3%83%83%E3%82%BB%E3%81%AA%E3%81%94%E3%82%84_-_panoramio.jpg"
         },
         {
           id: "marine_messe_fukuoka",
@@ -749,7 +756,6 @@
         bgLayers.forEach((el, id) => el.classList.toggle("is-active", id === matchedId));
       }
 
-      /* 外部リンク（公式ニュース2件を除外） */
       const externalLinksGrid = document.getElementById("externalLinksGrid");
       const allLinkCards = [
         { label: "乃木坂46 公式サイト", url: "https://www.nogizaka46.com/" },
@@ -789,24 +795,16 @@
         revealEls.forEach((el) => io.observe(el));
       } else { revealEls.forEach((el) => el.classList.add("is-visible")); }
 
-      /* =========================================================
-         チームメンバー定義（各公演カード内の折りたたみで使用）
-         ========================================================= */
       const TEAM_MEMBERS = {
         "Team EFFORT": "遠藤さくら、井上和、大越ひなの、小川彩、金川紗耶、川﨑桜、川端晃菜、黒見明香、柴田柚菜、菅原咲月、瀬戸口心月、田村真佑、冨里奈央、長嶋凛桜、森平麗心",
         "Team SMILE": "賀喜遥香、愛宕心響、五百城茉央、池田瑛紗、一ノ瀬美空、岩本蓮加、岡本姫奈、小津玲奈、海邉朱莉、鈴木佑捺、筒井あやめ、中西アルノ、林瑠奈、増田三莉音、矢田萌華、弓木奈於"
       };
 
-      /* =========================================================
-         ライブスケジュール（開演日時を過ぎた公演は自動で非表示）
-         ========================================================= */
       const SCHEDULE_EVENTS = [
-        /* 乃木坂スター誕生！SIX LIVE（2027年1月16日・17日） */
         { id: "star6_1", title: "乃木坂スター誕生！SIX LIVE", venue: "有明アリーナ", start: "2027-01-16T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "先輩ゲスト：奥田いろは" },
         { id: "star6_2_d", title: "乃木坂スター誕生！SIX LIVE アンコール（昼公演）", venue: "有明アリーナ", start: "2027-01-17T12:00:00+09:00", timeInfo: "開場 10:30 / 開演 12:00", guest: "4・5・6期生" },
         { id: "star6_2_n", title: "乃木坂スター誕生！SIX LIVE（夜公演）", venue: "有明アリーナ", start: "2027-01-17T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "先輩ゲスト：菅原咲月" },
 
-        /* 15th YEAR BIRTHDAY LIVE at ARIAKE ARENA */
         { id: "b15_a1", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-17T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
         { id: "b15_a2", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-18T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team EFFORT", team: "Team EFFORT" },
         { id: "b15_a3", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-19T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
@@ -816,11 +814,9 @@
         { id: "b15_a5_n", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA（夜公演）", venue: "有明アリーナ", start: "2027-02-21T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
         { id: "b15_a6", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-22T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team EFFORT", team: "Team EFFORT" },
 
-        /* 15th YEAR BIRTHDAY LIVE at TOKYO DOME */
         { id: "b15_td1", title: "15th YEAR BIRTHDAY LIVE at TOKYO DOME", venue: "東京ドーム", start: "2027-05-01T18:00:00+09:00", timeInfo: "開場 15:30 / 開演 18:00", guest: "" },
         { id: "b15_td2", title: "15th YEAR BIRTHDAY LIVE at TOKYO DOME", venue: "東京ドーム", start: "2027-05-02T18:00:00+09:00", timeInfo: "開場 15:30 / 開演 18:00", guest: "" },
 
-        /* 乃木坂46 真夏の全国ツアー2027 */
         { id: "mt27_hk1", title: "乃木坂46 真夏の全国ツアー2027 北海道公演", venue: "真駒内セキスイハイムアイスアリーナ", start: "2027-07-03T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
         { id: "mt27_hk2", title: "乃木坂46 真夏の全国ツアー2027 北海道公演", venue: "真駒内セキスイハイムアイスアリーナ", start: "2027-07-04T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
         { id: "mt27_my1", title: "乃木坂46 真夏の全国ツアー2027 宮城公演", venue: "セキスイハイムスーパーアリーナ", start: "2027-07-10T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
@@ -847,14 +843,14 @@
       const FALLBACK_KEY = "nogi_hub_fallback_v1";
       let currentUser = null;
       let authMode = "login";
-      let myLives = [], myTickets = [], myChecks = [];
-      let liveFilter = "all", lotFilter = "all", manual = false;
+      let myTickets = [], myChecks = [];
+      let lotFilter = "all", manual = false;
 
       const openAuthModalBtn = document.getElementById("openAuthModalBtn"), topAuthLabel = document.getElementById("topAuthLabel");
       const authForm = document.getElementById("authForm"), authSubmitBtn = document.getElementById("authSubmitBtn");
       const logoutBtn = document.getElementById("logoutBtn"), authStatus = document.getElementById("authStatus"), targetSelect = document.getElementById("targetSelect");
-      const scheduleBody = document.getElementById("scheduleBody"), liveMgrBody = document.getElementById("liveMgrBody"), lotteryBody = document.getElementById("lotteryBody");
-      const liveForm = document.getElementById("liveForm"), lotForm = document.getElementById("lotForm");
+      const scheduleBody = document.getElementById("scheduleBody"), lotteryBody = document.getElementById("lotteryBody");
+      const lotForm = document.getElementById("lotForm");
 
       function esc(str) { return String(str ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s])); }
       function parseMs(str) { if (!str) return NaN; const norm = str.includes("+") || str.endsWith("Z") ? str : str + "+09:00"; return Date.parse(norm); }
@@ -863,13 +859,15 @@
       function loadFallback() {
         try {
           const raw = JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}");
-          myLives = Array.isArray(raw.lives) ? raw.lives : [];
           myTickets = Array.isArray(raw.tickets) ? raw.tickets : [];
           myChecks = Array.isArray(raw.checks) ? raw.checks : [];
-        } catch (_) { myLives = []; myTickets = []; myChecks = []; }
+        } catch (_) { myTickets = []; myChecks = []; }
       }
       function saveFallback() {
-        try { localStorage.setItem(FALLBACK_KEY, JSON.stringify({ lives: myLives, tickets: myTickets, checks: myChecks })); } catch (_) {}
+        try {
+          const prev = JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}");
+          localStorage.setItem(FALLBACK_KEY, JSON.stringify({ lives: prev.lives || [], tickets: myTickets, checks: myChecks }));
+        } catch (_) {}
       }
 
       document.getElementById("authModeTabs").addEventListener("click", (e) => {
@@ -921,41 +919,20 @@
       async function loadData() {
         if (sb && currentUser) {
           try {
-            const [lRes, tRes, cRes] = await Promise.all([
-              sb.from("user_lives").select("*").eq("user_id", currentUser.id),
+            const [tRes, cRes] = await Promise.all([
               sb.from("user_tickets").select("*").eq("user_id", currentUser.id),
               sb.from("user_checks").select("*").eq("user_id", currentUser.id).maybeSingle()
             ]);
-            if (!lRes.error && !tRes.error) {
-              myLives = (lRes.data || []).map(r => ({ id: r.id, title: r.title, venue: r.venue, start: r.start_at, status: r.status, seat: r.seat, cost: r.cost, memo: r.memo }));
+            if (!tRes.error) {
               myTickets = (tRes.data || []).map(r => ({ id: r.id, round: r.round_name, event: r.event_name, venue: r.venue, liveDate: r.live_date, resultDate: r.result_date, status: r.status, memo: r.memo }));
               myChecks = Array.isArray(cRes.data?.checked_indices) ? cRes.data.checked_indices : [];
-              manual = false; rebuildTargetSelect(); renderLiveMgr(); renderTickets(); renderChecks(); tick();
+              manual = false; rebuildTargetSelect(); renderTickets(); renderChecks(); tick();
               return;
             }
           } catch (_) {}
           setStatus("クラウド読込に失敗したため、ローカル表示に切り替えました。", "warn");
         }
-        loadFallback(); manual = false; rebuildTargetSelect(); renderLiveMgr(); renderTickets(); renderChecks(); tick();
-      }
-
-      async function upsertLive(item) {
-        myLives = myLives.some(x => x.id === item.id) ? myLives.map(x => x.id === item.id ? item : x) : [...myLives, item];
-        saveFallback();
-        if (sb && currentUser) {
-          try {
-            const { error } = await sb.from("user_lives").upsert({ id: item.id, user_id: currentUser.id, title: item.title, venue: item.venue, start_at: item.start, status: item.status, seat: item.seat, cost: item.cost, memo: item.memo, updated_at: new Date().toISOString() });
-            if (error) setStatus("ローカル保存済み（クラウド同期は未完了）", "warn");
-          } catch (_) { setStatus("ローカル保存済み（クラウド同期は未完了）", "warn"); }
-        }
-        rebuildTargetSelect(); renderLiveMgr(); tick();
-      }
-
-      async function deleteLive(id) {
-        myLives = myLives.filter(x => x.id !== id);
-        saveFallback();
-        if (sb && currentUser) { try { await sb.from("user_lives").delete().eq("id", id).eq("user_id", currentUser.id); } catch (_) {} }
-        rebuildTargetSelect(); renderLiveMgr(); tick();
+        loadFallback(); manual = false; rebuildTargetSelect(); renderTickets(); renderChecks(); tick();
       }
 
       async function upsertTicket(item) {
@@ -1001,11 +978,6 @@
       }
 
       function getCountdownItems() {
-        const now = Date.now();
-        const activeLives = myLives
-          .filter(x => (x.status === "plan" || x.status === "stream") && (parseMs(x.start) || 0) > now)
-          .map(x => ({ id: "my:" + x.id, title: x.title, venue: x.venue, start: x.start, timeInfo: x.seat || "参戦予定", status: x.status }));
-        if (activeLives.length) return activeLives.sort((a, b) => (parseMs(a.start) || 0) - (parseMs(b.start) || 0));
         return getUpcomingSchedules().map(x => ({ ...x, status: "plan" }));
       }
       function rebuildTargetSelect() {
@@ -1034,9 +1006,10 @@
           return;
         }
         updateVenueBackground(cur.venue);
-        document.getElementById("venuePill").textContent = `${cur.venue} · ${cur.status === "stream" ? "STREAMING" : "ARENA STAGE"}`;
+        document.getElementById("venuePill").textContent = `${cur.venue} · ARENA STAGE`;
         document.getElementById("bannerTitle").textContent = cur.venue.toUpperCase();
-        document.getElementById("bannerSub").textContent = `${cur.title} · ${cur.timeInfo || "LIVE HUB"}`;
+        const formattedTime = (cur.timeInfo || "LIVE HUB").replace(/\s*\/\s*/, " ");
+        document.getElementById("bannerSub").innerHTML = `${esc(cur.title)}<span class="banner-sub-time">${esc(formattedTime)}（予定）</span>`;
         const target = parseMs(cur.start);
         document.getElementById("targetClock").textContent = "開演予定: " + new Date(target).toLocaleString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
         const diff = target - now, dEl = document.getElementById("cdDays"), hEl = document.getElementById("cdHours"), mEl = document.getElementById("cdMins"), sEl = document.getElementById("cdSecs"), badgeEl = document.getElementById("liveBadge");
@@ -1052,34 +1025,6 @@
       }
       targetSelect.addEventListener("change", () => { manual = true; tick(); });
 
-      function renderLiveMgr() {
-        myLives.sort((a, b) => (parseMs(a.start) || 0) - (parseMs(b.start) || 0));
-        const planCnt = myLives.filter(e => e.status === "plan" || e.status === "stream").length, doneCnt = myLives.filter(e => e.status === "done").length;
-        const totalCost = myLives.reduce((acc, e) => acc + (Number(e.cost) || 0), 0);
-        document.getElementById("kpiLivePlan").textContent = String(planCnt); document.getElementById("kpiLiveDone").textContent = String(doneCnt);
-        document.getElementById("kpiLiveTotal").textContent = String(myLives.length); document.getElementById("kpiLiveCost").textContent = "¥" + totalCost.toLocaleString("ja-JP");
-        const filtered = myLives.filter(ev => liveFilter === "upcoming" ? (ev.status === "plan" || ev.status === "stream") : liveFilter === "done" ? ev.status === "done" : true);
-        document.getElementById("liveMgrCountNote").textContent = `${filtered.length} / ${myLives.length}件`;
-        if (!filtered.length) { liveMgrBody.innerHTML = `<div class="sched-card">まだ登録がありません。詳細追加から追加して下さい。</div>`; return; }
-        liveMgrBody.innerHTML = filtered.map(ev => {
-          const ms = parseMs(ev.start), dateStr = Number.isNaN(ms) ? esc(ev.start) : new Date(ms).toLocaleString("ja-JP", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
-          const st = ev.status || "plan", stClass = st === "done" ? "st-done" : st === "stream" ? "st-stream" : st === "skip" ? "st-skip" : "st-plan";
-          return `<div class="sched-card"><div class="sched-top"><span>${dateStr}</span><div class="badge-row"><span class="venue-badge">${esc(ev.venue)}</span><select class="status-select ${stClass}" data-live-status="${esc(ev.id)}"><option value="plan" ${st === "plan" ? "selected" : ""}>参戦予定</option><option value="stream" ${st === "stream" ? "selected" : ""}>配信視聴</option><option value="done" ${st === "done" ? "selected" : ""}>参戦済</option><option value="skip" ${st === "skip" ? "selected" : ""}>見送り</option></select></div></div><div class="sched-title">${esc(ev.title)}</div><div class="sched-bottom"><div class="meta-tags">${ev.seat ? `<span class="meta-chip">座席: ${esc(ev.seat)}</span>` : ""}${Number(ev.cost) > 0 ? `<span class="meta-chip">¥${Number(ev.cost).toLocaleString("ja-JP")}</span>` : ""}</div><div class="badge-row"><button type="button" class="btn-mini" data-edit-live="${esc(ev.id)}">編集</button><button type="button" class="btn-mini danger" data-del-live="${esc(ev.id)}">削除</button></div></div>${ev.memo ? `<div class="memo-box">${esc(ev.memo)}</div>` : ""}</div>`;
-        }).join("");
-      }
-
-      document.getElementById("liveQuickForm").addEventListener("submit", async (e) => { e.preventDefault(); await upsertLive({ id: "l_" + Date.now(), title: document.getElementById("lqTitle").value.trim(), venue: document.getElementById("lqVenue").value.trim(), start: document.getElementById("lqStart").value, status: "plan", seat: "", cost: 0, memo: "" }); e.target.reset(); });
-      document.getElementById("toggleLiveFormBtn").addEventListener("click", () => { liveForm.reset(); document.getElementById("liveEditId").value = ""; liveForm.classList.toggle("is-open"); });
-      document.getElementById("cancelLiveFormBtn").addEventListener("click", () => liveForm.classList.remove("is-open"));
-      liveForm.addEventListener("submit", async (e) => { e.preventDefault(); await upsertLive({ id: document.getElementById("liveEditId").value || "l_" + Date.now(), title: document.getElementById("liveTitle").value.trim(), venue: document.getElementById("liveVenue").value.trim(), start: document.getElementById("liveStart").value, status: document.getElementById("liveStatus").value, seat: document.getElementById("liveSeat").value.trim(), cost: Number(document.getElementById("liveCost").value) || 0, memo: document.getElementById("liveMemo").value.trim() }); liveForm.classList.remove("is-open"); });
-      document.getElementById("liveFilterTabs").addEventListener("click", (e) => { const btn = e.target.closest("[data-filter]"); if (!btn) return; liveFilter = btn.dataset.filter; document.querySelectorAll("#liveFilterTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn)); renderLiveMgr(); });
-      liveMgrBody.addEventListener("change", async (e) => { const sel = e.target.closest("[data-live-status]"); if (!sel) return; const ev = myLives.find(x => x.id === sel.dataset.liveStatus); if (ev) await upsertLive({ ...ev, status: sel.value }); });
-      liveMgrBody.addEventListener("click", async (e) => {
-        const editBtn = e.target.closest("[data-edit-live]");
-        if (editBtn) { const ev = myLives.find(x => x.id === editBtn.dataset.editLive); if (!ev) return; document.getElementById("liveEditId").value = ev.id; document.getElementById("liveTitle").value = ev.title; document.getElementById("liveVenue").value = ev.venue; document.getElementById("liveStart").value = (ev.start || "").slice(0, 16); document.getElementById("liveStatus").value = ev.status; document.getElementById("liveSeat").value = ev.seat; document.getElementById("liveCost").value = ev.cost || ""; document.getElementById("liveMemo").value = ev.memo; liveForm.classList.add("is-open"); return; }
-        const delBtn = e.target.closest("[data-del-live]"); if (delBtn) await deleteLive(delBtn.dataset.delLive);
-      });
-
       function formatResultRemain(dtStr) {
         const ms = parseMs(dtStr); if (Number.isNaN(ms)) return "";
         const label = new Date(ms).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -1093,10 +1038,13 @@
         document.getElementById("kpiLotRate").textContent = decided.length ? Math.round((wins / decided.length) * 100) + "%" : "--%"; document.getElementById("kpiLotWait").textContent = String(waits);
         const filtered = myTickets.filter(t => lotFilter === "wait" ? (t.status === "wait" || t.status === "plan") : lotFilter === "win" ? t.status === "win" : lotFilter === "lose" ? t.status === "lose" : true);
         document.getElementById("lotCountNote").textContent = `${filtered.length} / ${myTickets.length}件`;
-        if (!filtered.length) { lotteryBody.innerHTML = `<div class="sched-card">抽選データがありません。詳細追加から追加して下さい。</div>`; return; }
+        if (!filtered.length) {
+          lotteryBody.innerHTML = `<div class="sched-card">抽選データがありません。<br>詳細追加から追加して下さい。</div>`;
+          return;
+        }
         lotteryBody.innerHTML = filtered.map(t => {
           const st = t.status || "wait", stClass = st === "win" ? "lt-win" : st === "lose" ? "lt-lose" : st === "plan" ? "lt-plan" : "lt-wait", resText = formatResultRemain(t.resultDate);
-          return `<div class="sched-card"><div class="sched-top"><span>${esc(t.round)}</span><div class="badge-row">${t.venue ? `<span class="venue-badge">${esc(t.venue)}</span>` : ""}<select class="status-select ${stClass}" data-lot-status="${esc(t.id)}"><option value="plan" ${st === "plan" ? "selected" : ""}>申込予定</option><option value="wait" ${st === "wait" ? "selected" : ""}>結果待ち</option><option value="win" ${st === "win" ? "selected" : ""}>当選</option><option value="lose" ${st === "lose" ? "selected" : ""}>落選</option></select></div></div><div class="sched-title">${esc(t.event)}</div><div class="sched-bottom"><div class="meta-tags">${resText ? `<span class="meta-chip">${esc(resText)}</span>` : ""}${t.memo ? `<span class="meta-chip">${esc(t.memo)}</span>` : ""}</div><div class="badge-row">${st === "win" ? `<button type="button" class="btn-mini win-copy" data-copy-lot="${esc(t.id)}">参戦に追加</button>` : ""}<button type="button" class="btn-mini" data-edit-lot="${esc(t.id)}">編集</button><button type="button" class="btn-mini danger" data-del-lot="${esc(t.id)}">削除</button></div></div></div>`;
+          return `<div class="sched-card"><div class="sched-top"><span>${esc(t.round)}</span><div class="badge-row">${t.venue ? `<span class="venue-badge">${esc(t.venue)}</span>` : ""}<select class="status-select ${stClass}" data-lot-status="${esc(t.id)}"><option value="plan" ${st === "plan" ? "selected" : ""}>申込予定</option><option value="wait" ${st === "wait" ? "selected" : ""}>結果待ち</option><option value="win" ${st === "win" ? "selected" : ""}>当選</option><option value="lose" ${st === "lose" ? "selected" : ""}>落選</option></select></div></div><div class="sched-title">${esc(t.event)}</div><div class="sched-bottom"><div class="meta-tags">${resText ? `<span class="meta-chip">${esc(resText)}</span>` : ""}${t.memo ? `<span class="meta-chip">${esc(t.memo)}</span>` : ""}</div><div class="badge-row"><button type="button" class="btn-mini" data-edit-lot="${esc(t.id)}">編集</button><button type="button" class="btn-mini danger" data-del-lot="${esc(t.id)}">削除</button></div></div></div>`;
         }).join("");
       }
 
@@ -1107,8 +1055,6 @@
       document.getElementById("lotFilterTabs").addEventListener("click", (e) => { const btn = e.target.closest("[data-filter]"); if (!btn) return; lotFilter = btn.dataset.filter; document.querySelectorAll("#lotFilterTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn)); renderTickets(); });
       lotteryBody.addEventListener("change", async (e) => { const sel = e.target.closest("[data-lot-status]"); if (!sel) return; const t = myTickets.find(x => x.id === sel.dataset.lotStatus); if (t) await upsertTicket({ ...t, status: sel.value }); });
       lotteryBody.addEventListener("click", async (e) => {
-        const copyBtn = e.target.closest("[data-copy-lot]");
-        if (copyBtn) { const t = myTickets.find(x => x.id === copyBtn.dataset.copyLot); if (!t) return; await upsertLive({ id: "l_" + Date.now(), title: t.event, venue: t.venue || "会場未定", start: t.liveDate || new Date().toISOString().slice(0, 16), status: "plan", seat: "", cost: 0, memo: `${t.round} 当選分` }); document.getElementById("sec-live-mgr").scrollIntoView({ behavior: "smooth" }); return; }
         const editBtn = e.target.closest("[data-edit-lot]");
         if (editBtn) { const t = myTickets.find(x => x.id === editBtn.dataset.editLot); if (!t) return; document.getElementById("lotEditId").value = t.id; document.getElementById("lotRound").value = t.round; document.getElementById("lotEvent").value = t.event; document.getElementById("lotVenue").value = t.venue; document.getElementById("lotLiveDate").value = (t.liveDate || "").slice(0, 16); document.getElementById("lotResultDate").value = (t.resultDate || "").slice(0, 16); document.getElementById("lotStatus").value = t.status; document.getElementById("lotMemo").value = t.memo; lotForm.classList.add("is-open"); return; }
         const delBtn = e.target.closest("[data-del-lot]"); if (delBtn) await deleteTicket(delBtn.dataset.delLot);
