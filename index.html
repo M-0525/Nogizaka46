@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0720" />
+  <title>NOGIZAKA46 · LIVE &amp; LOTTERY HUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --arena-bg: #070511; --arena-panel: rgba(20, 12, 40, 0.8); --ink-main: #fbf9ff; --ink-sub: #d2c2f5;
+      --nogi-purple: #8a2be2; --nogi-deep: #5a189a; --nogi-light: #c77dff; --nogi-soft: #e0aaff;
+      --win-green: #34d399; --lose-rose: #fb7185; --wait-amber: #fbbf24; --border: rgba(199, 125, 255, 0.28);
+      --radius-xl: 26px; --radius-lg: 18px; --radius-md: 12px;
+      --font-display: "Bebas Neue", "Cormorant Garamond", sans-serif;
+      --font-serif: "Zen Old Mincho", "Cormorant Garamond", serif;
+      --font-body: "Noto Sans JP", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    body {
+      margin: 0; min-height: 100dvh; font-family: var(--font-body); font-feature-settings: "palt" 1;
+      letter-spacing: 0.02em; color: var(--ink-main); line-height: 1.65; background-color: var(--arena-bg);
+      overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .page-bg-stack { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .page-bg-photo {
+      position: absolute; inset: -3%; background-size: cover; background-position: center 42%;
+      opacity: 0; transform: scale(1.04);
+      filter: saturate(1.22) contrast(1.1) brightness(0.64);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-bg-photo.is-active { opacity: 0.85; transform: scale(1); }
+    .page-bg-scrim {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 22% 6%, rgba(138, 43, 226, 0.34), transparent 48%),
+        radial-gradient(circle at 78% 12%, rgba(199, 125, 255, 0.22), transparent 46%),
+        linear-gradient(180deg, rgba(7, 5, 17, 0.48) 0%, rgba(14, 7, 32, 0.44) 52%, rgba(6, 4, 14, 0.74) 100%);
+    }
+
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; padding: 24px; overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(138, 43, 226, 0.38), transparent 64%), #06040e;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+    }
+    .splash-screen.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-title {
+      position: relative; z-index: 3; font-family: var(--font-display); font-style: italic; font-weight: 700;
+      font-size: clamp(1.85rem, 6vw, 2.9rem); letter-spacing: 0.14em; color: #fff; text-align: center;
+      text-shadow: 0 0 24px rgba(199, 125, 255, 0.92), 0 0 56px rgba(138, 43, 226, 0.65);
+      opacity: 0; animation: splashTitleFade 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-rule {
+      position: relative; z-index: 3; width: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--nogi-soft), #fff, var(--nogi-light), transparent);
+      box-shadow: 0 0 18px rgba(224, 170, 255, 0.9);
+      animation: splashRuleSweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-laser {
+      position: absolute; inset: -20%; z-index: 1; opacity: 0;
+      background: conic-gradient(from 160deg at 50% 50%, transparent 0deg, rgba(199, 125, 255, 0.55) 12deg, transparent 28deg,
+        rgba(138, 43, 226, 0.65) 140deg, transparent 168deg, rgba(255, 255, 255, 0.45) 250deg, transparent 274deg);
+      filter: blur(8px); animation: splashLaserSpin 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-flash {
+      position: absolute; inset: 0; z-index: 2; opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(199, 125, 255, 0.55) 38%, transparent 72%);
+      animation: splashFlashBurst 4.6s ease-out forwards;
+    }
+    .splash-ring {
+      position: absolute; z-index: 2; width: 72px; height: 72px; border-radius: 50%;
+      border: 2px solid rgba(224, 170, 255, 0.95);
+      box-shadow: 0 0 28px rgba(199, 125, 255, 0.85), 0 0 60px rgba(138, 43, 226, 0.6) inset;
+      opacity: 0; animation: splashRingExpand 4.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .splash-ring--2 { animation-delay: 0.22s; border-color: rgba(255, 255, 255, 0.85); }
+    @keyframes splashTitleFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); filter: blur(4px); }
+      14% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      44% { opacity: 1; transform: translateY(0) scale(1.04); letter-spacing: 0.18em; filter: blur(0); }
+      58% { opacity: 0; transform: scale(1.26); letter-spacing: 0.3em; filter: blur(10px); }
+      100% { opacity: 0; }
+    }
+    @keyframes splashRuleSweep {
+      0%, 10% { width: 0; opacity: 0; } 30% { width: min(220px, 56vw); opacity: 1; }
+      56% { width: min(460px, 88vw); opacity: 0.9; } 66%, 100% { width: 0; opacity: 0; }
+    }
+    @keyframes splashLaserSpin {
+      0%, 48% { opacity: 0; transform: rotate(-28deg) scale(0.85); } 62% { opacity: 0.95; transform: rotate(18deg) scale(1.12); }
+      88% { opacity: 0.65; transform: rotate(58deg) scale(1.28); } 100% { opacity: 0; transform: rotate(74deg) scale(1.35); }
+    }
+    @keyframes splashFlashBurst {
+      0%, 52% { opacity: 0; transform: scale(0.6); } 60% { opacity: 0.85; transform: scale(1.05); }
+      78% { opacity: 0; transform: scale(1.4); } 100% { opacity: 0; }
+    }
+    @keyframes splashRingExpand {
+      0%, 54% { opacity: 0; transform: scale(0.35); } 64% { opacity: 0.95; }
+      95% { opacity: 0; transform: scale(7.5); } 100% { opacity: 0; transform: scale(8); }
+    }
+    .reveal { opacity: 0; transform: translateY(28px) scale(0.985); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    .stage-beams {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.55;
+      background:
+        conic-gradient(from 165deg at 18% -8%, transparent 0deg, rgba(138, 43, 226, 0.26) 18deg, transparent 36deg),
+        conic-gradient(from 195deg at 50% -10%, transparent 0deg, rgba(224, 170, 255, 0.14) 14deg, transparent 28deg),
+        conic-gradient(from 225deg at 82% -8%, transparent 0deg, rgba(199, 125, 255, 0.24) 18deg, transparent 36deg);
+    }
+
+    .topbar { position: sticky; top: 0; z-index: 60; backdrop-filter: blur(16px); background: rgba(7, 5, 17, 0.86); border-bottom: 1px solid var(--border); padding-top: env(safe-area-inset-top); width: 100%; }
+    .topbar-inner { max-width: 1040px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { font-family: var(--font-display); font-style: italic; font-weight: 700; letter-spacing: 0.14em; font-size: 1.32rem; display: flex; align-items: center; text-shadow: 0 0 18px rgba(199, 125, 255, 0.7); white-space: nowrap; flex-shrink: 0; }
+    .nav { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { font-family: var(--font-display); font-style: italic; color: var(--ink-sub); text-decoration: none; font-size: 0.98rem; font-weight: 600; letter-spacing: 0.1em; padding: 6px 10px; border-radius: 999px; transition: 0.18s ease; white-space: nowrap; flex-shrink: 0; }
+    .nav a:hover, .nav a:focus-visible { color: #fff; background: rgba(138, 43, 226, 0.34); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+    .top-btn-auth, .top-btn-guide {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(224, 170, 255, 0.55);
+      background: linear-gradient(135deg, rgba(138, 43, 226, 0.52), rgba(90, 24, 154, 0.58));
+      color: #fff; font-size: 0.78rem; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 0 16px rgba(138, 43, 226, 0.28);
+    }
+    .top-btn-auth.is-synced { border-color: rgba(52, 211, 153, 0.7); background: rgba(52, 211, 153, 0.18); color: #a7f3d0; box-shadow: none; }
+    .top-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--wait-amber); flex-shrink: 0; }
+    .top-btn-auth.is-synced .top-dot { background: var(--win-green); box-shadow: 0 0 8px var(--win-green); }
+    .top-btn-guide { font-family: var(--font-display); font-style: italic; letter-spacing: 0.12em; font-size: 0.92rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(4, 2, 12, 0.78); backdrop-filter: blur(10px);
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-window {
+      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto; border-radius: var(--radius-xl);
+      background: linear-gradient(170deg, rgba(28, 14, 58, 0.98), rgba(10, 6, 24, 0.99));
+      border: 1px solid rgba(224, 170, 255, 0.55); box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(138, 43, 226, 0.35);
+      padding: 20px 18px; animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-window.is-wide { max-width: 560px; }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(224, 170, 255, 0.22); }
+    .modal-title { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+    .auth-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .auth-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .auth-status { font-size: 0.82rem; color: var(--ink-sub); margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(7, 4, 18, 0.7); border: 1px solid rgba(224, 170, 255, 0.2); }
+    .auth-status.is-ok { color: var(--win-green); border-color: rgba(52, 211, 153, 0.45); font-weight: 700; }
+    .auth-status.is-warn { color: var(--wait-amber); border-color: rgba(251, 191, 36, 0.4); font-weight: 700; }
+
+    .guide-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .guide-box { padding: 13px 15px; border-radius: var(--radius-md); background: rgba(8, 5, 18, 0.72); border: 1px solid rgba(224, 170, 255, 0.22); }
+    .guide-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 0.98rem; color: var(--nogi-soft); }
+    .guide-box ol, .guide-box ul { margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--ink-sub); display: grid; gap: 5px; }
+    .guide-box strong { color: var(--ink-main); }
+    .guide-merit { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(138, 43, 226, 0.16); border: 1px solid rgba(224, 170, 255, 0.3); }
+    .guide-merit-title { font-size: 0.8rem; font-weight: 800; color: #f3e8ff; margin-bottom: 4px; }
+
+    section[id] { scroll-margin-top: 72px; }
+    .stage-wrap { position: relative; z-index: 2; width: 100%; max-width: 1040px; margin: 18px auto 64px; padding: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+
+    .hero {
+      position: relative; overflow: hidden; border-radius: var(--radius-xl); padding: 28px 18px 22px;
+      border: 1px solid rgba(199, 125, 255, 0.48);
+      background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.34), transparent 58%), linear-gradient(160deg, rgba(33, 14, 68, 0.82), rgba(11, 7, 26, 0.88));
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 0 1px rgba(224, 170, 255, 0.18) inset, 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 54px rgba(138, 43, 226, 0.28);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill { font-family: var(--font-display); font-style: italic; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.12em; background: rgba(138, 43, 226, 0.28); border: 1px solid rgba(224, 170, 255, 0.38); max-width: 100%; overflow-wrap: anywhere; backdrop-filter: blur(6px); }
+    .pill-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--nogi-soft); box-shadow: 0 0 12px var(--nogi-light); animation: pulse 1.6s infinite ease-in-out; flex-shrink: 0; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+    .hero h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: 1.02; letter-spacing: 0.14em; text-shadow: 0 0 28px rgba(199, 125, 255, 0.55), 0 4px 20px rgba(0, 0, 0, 0.65); }
+    .hero-lead { margin: 10px 0 16px; color: var(--ink-sub); font-size: 0.9rem; }
+    .tag-venue { color: #e9c4ff; font-weight: 700; font-style: italic; }
+    .tag-stream { color: #ffffff; font-weight: 700; font-style: italic; }
+    .selector-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 18px; }
+    select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], textarea { width: 100%; max-width: 100%; min-height: 42px; padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid rgba(199, 125, 255, 0.48); background: rgba(8, 5, 18, 0.88); color: #fff; font-family: var(--font-body); font-size: 15px; backdrop-filter: blur(8px); }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--nogi-soft); box-shadow: 0 0 0 2px rgba(199, 125, 255, 0.25); }
+    textarea { min-height: 68px; resize: vertical; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .time-box { position: relative; overflow: hidden; border-radius: var(--radius-lg); padding: 16px 8px 14px; text-align: center; background: repeating-linear-gradient(0deg, rgba(224, 170, 255, 0.035) 0px, rgba(224, 170, 255, 0.035) 1px, transparent 1px, transparent 4px), rgba(7, 4, 18, 0.82); border: 1px solid rgba(199, 125, 255, 0.48); box-shadow: 0 0 26px rgba(138, 43, 226, 0.28) inset; backdrop-filter: blur(8px); }
+    .time-box::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--nogi-deep), var(--nogi-purple), var(--nogi-soft)); }
+    .time-num { font-family: var(--font-display); font-style: italic; font-size: clamp(2.5rem, 8vw, 4.15rem); font-weight: 700; line-height: 1.0; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 18px rgba(199, 125, 255, 0.65), 0 0 36px rgba(138, 43, 226, 0.48); }
+    .time-unit { font-family: var(--font-display); font-style: italic; margin-top: 6px; font-size: 0.95rem; letter-spacing: 0.2em; color: var(--ink-sub); font-weight: 600; }
+    .arena-banner { position: relative; margin-top: 18px; min-height: 124px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid rgba(224, 170, 255, 0.4); background: linear-gradient(120deg, rgba(13, 6, 30, 0.9), rgba(90, 24, 154, 0.45)); backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px 16px 54px; gap: 10px; }
+    .penlight-sea { position: absolute; inset: auto 0 0 0; height: 48px; background-image: radial-gradient(2.2px 2.2px at 8% 70%, #f3d9ff 99%, transparent), radial-gradient(2.6px 2.6px at 16% 45%, #c77dff 99%, transparent), radial-gradient(2px 2px at 24% 80%, #ffffff 99%, transparent), radial-gradient(2.6px 2.6px at 33% 52%, #9d4edd 99%, transparent), radial-gradient(2.2px 2.2px at 42% 72%, #e0aaff 99%, transparent), radial-gradient(2.6px 2.6px at 51% 40%, #c77dff 99%, transparent), radial-gradient(2.2px 2.2px at 60% 78%, #8a2be2 99%, transparent), radial-gradient(2.5px 2.5px at 69% 50%, #ffffff 99%, transparent), radial-gradient(2.2px 2.2px at 78% 74%, #d8b4fe 99%, transparent), radial-gradient(2.6px 2.6px at 87% 46%, #a855f7 99%, transparent), radial-gradient(2px 2px at 94% 76%, #e0aaff 99%, transparent); background-size: 240px 48px; background-repeat: repeat-x; opacity: 0.95; pointer-events: none; }
+    .banner-title { position: relative; z-index: 1; font-family: var(--font-display); font-style: italic; font-size: clamp(1.55rem, 5vw, 2.25rem); font-weight: 700; letter-spacing: 0.14em; overflow-wrap: anywhere; }
+    .banner-sub { position: relative; z-index: 1; font-size: 0.82rem; color: var(--ink-sub); margin-top: 2px; overflow-wrap: anywhere; }
+    .banner-clock { position: relative; z-index: 1; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px; background: rgba(7, 5, 17, 0.85); border: 1px solid var(--border); max-width: 100%; overflow-wrap: anywhere; }
+    .section { background: var(--arena-panel); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 18px 14px; backdrop-filter: blur(14px); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.16rem, 3.8vw, 1.42rem); font-weight: 900; letter-spacing: 0.06em; display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere; }
+    .section h2::before { content: ""; width: 6px; height: 20px; border-radius: 999px; background: linear-gradient(180deg, var(--nogi-soft), var(--nogi-purple)); flex-shrink: 0; }
+    .note { font-size: 0.82rem; color: var(--ink-sub); font-style: italic; }
+    .schedule-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .sched-card { border: 1px solid rgba(224, 170, 255, 0.2); border-radius: var(--radius-md); padding: 12px 14px; background: rgba(138, 43, 226, 0.1); display: grid; gap: 6px; }
+    .sched-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 700; color: var(--ink-sub); }
+    .sched-title { font-family: var(--font-serif); font-weight: 900; font-size: 1.06rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+    .sched-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.83rem; color: var(--ink-sub); overflow-wrap: anywhere; }
+    .guest-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; font-style: italic; background: rgba(224, 170, 255, 0.16); border: 1px solid rgba(224, 170, 255, 0.35); color: #ffffff; }
+
+    /* 各公演カード内の Team EFFORT / Team SMILE 折りたたみ */
+    .team-details-inline {
+      margin-top: 6px; border: 1px solid rgba(224, 170, 255, 0.32); border-radius: 10px;
+      background: rgba(10, 6, 24, 0.45); padding: 8px 12px;
+    }
+    .team-summary-inline {
+      list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 700; color: #f3e8ff; user-select: none;
+    }
+    .team-summary-inline::-webkit-details-marker { display: none; }
+    .team-badge-inline { font-size: 0.72rem; color: var(--ink-sub); padding: 2px 8px; border-radius: 999px; background: rgba(138, 43, 226, 0.28); border: 1px solid var(--border); white-space: nowrap; }
+    .team-badge-inline::after { content: "メンバーを見る ▼"; }
+    .team-details-inline[open] .team-badge-inline::after { content: "閉じる ▲"; }
+    .team-members-inline { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(224, 170, 255, 0.18); font-size: 0.84rem; color: #e9d5ff; line-height: 1.7; }
+
+    .quick-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; margin-bottom: 12px; border-radius: var(--radius-lg); background: rgba(138, 43, 226, 0.14); border: 1px solid rgba(224, 170, 255, 0.26); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .kpi-card { padding: 10px 12px; border-radius: var(--radius-md); background: rgba(138, 43, 226, 0.12); border: 1px solid rgba(224, 170, 255, 0.22); }
+    .kpi-label { font-size: 0.74rem; color: var(--ink-sub); font-weight: 700; }
+    .kpi-val { font-family: var(--font-display); font-style: italic; font-size: 1.55rem; line-height: 1.15; color: #fff; margin-top: 2px; }
+    .kpi-val.is-win { color: var(--win-green); }
+    .kpi-val.is-wait { color: var(--wait-amber); }
+    .toolbar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--ink-sub); font-size: 0.8rem; font-weight: 700; }
+    .tab-btn.active { background: linear-gradient(135deg, var(--nogi-purple), var(--nogi-deep)); color: #fff; border-color: var(--nogi-soft); }
+    .editor-panel { display: none; margin-bottom: 12px; padding: 14px; border-radius: var(--radius-lg); border: 1px solid rgba(224, 170, 255, 0.5); background: rgba(12, 7, 28, 0.94); }
+    .editor-panel.is-open { display: block; }
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .form-field label { display: block; font-size: 0.76rem; color: var(--ink-sub); font-weight: 700; margin-bottom: 4px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .status-select { width: auto; min-height: 28px; padding: 2px 8px; font-size: 0.76rem; font-weight: 800; border-radius: 999px; cursor: pointer; }
+    .status-select.st-plan { background: rgba(138, 43, 226, 0.42); border-color: var(--nogi-soft); color: #fff; }
+    .status-select.st-stream { background: rgba(56, 189, 248, 0.24); border-color: #7dd3fc; color: #e0f2fe; }
+    .status-select.st-done { background: rgba(52, 211, 153, 0.22); border-color: var(--win-green); color: #a7f3d0; }
+    .status-select.st-skip { background: rgba(148, 163, 184, 0.2); border-color: #94a3b8; color: #cbd5e1; }
+    .status-select.lt-plan { background: rgba(148, 163, 184, 0.2); border-color: #94a3b8; color: #e2e8f0; }
+    .status-select.lt-wait { background: rgba(251, 191, 36, 0.22); border-color: var(--wait-amber); color: #fef3c7; }
+    .status-select.lt-win { background: rgba(52, 211, 153, 0.28); border-color: var(--win-green); color: #d1fae5; }
+    .status-select.lt-lose { background: rgba(251, 113, 133, 0.22); border-color: var(--lose-rose); color: #ffe4e6; }
+    .meta-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .meta-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(224, 170, 255, 0.2); color: #f3e8ff; }
+    .memo-box { padding: 7px 10px; border-radius: 8px; background: rgba(7, 4, 18, 0.65); border-left: 3px solid var(--nogi-light); font-size: 0.8rem; color: #e9d5ff; white-space: pre-wrap; }
+
+    .gen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+    .gen-card { border: 1px solid rgba(224, 170, 255, 0.22); border-radius: var(--radius-lg); background: rgba(138, 43, 226, 0.09); overflow: hidden; }
+    .gen-card-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: rgba(138, 43, 226, 0.22); border-bottom: 1px solid rgba(224, 170, 255, 0.18); font-family: var(--font-serif); font-weight: 900; font-size: 0.98rem; letter-spacing: 0.05em; }
+    .gen-card-head span { font-family: var(--font-body); font-style: italic; font-size: 0.78rem; color: var(--ink-sub); font-weight: 600; }
+    table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid rgba(224, 170, 255, 0.12); text-align: left; overflow-wrap: anywhere; vertical-align: middle; }
+    th:nth-child(1), td:nth-child(1) { width: 34%; }
+    th:nth-child(2), td:nth-child(2) { width: 42%; }
+    th:nth-child(3), td:nth-child(3) { width: 24%; white-space: nowrap; }
+    th { background: rgba(29, 16, 59, 0.92); color: #f6ecff; font-size: 0.8rem; letter-spacing: 0.03em; white-space: nowrap; }
+    tbody tr:hover td { background: rgba(199, 125, 255, 0.07); }
+    .venue-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; background: rgba(199, 125, 255, 0.16); border: 1px solid rgba(224, 170, 255, 0.3); color: #f4e6ff; max-width: 100%; overflow-wrap: anywhere; }
+    .swatch { display: inline-block; width: 15px; height: 15px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 0 10px rgba(199, 125, 255, 0.32); }
+    button { font: inherit; cursor: pointer; border-radius: var(--radius-md); transition: transform 0.12s ease; touch-action: manipulation; }
+    button:active { transform: scale(0.97); }
+    .btn-primary { min-height: 38px; background: linear-gradient(135deg, var(--nogi-purple), var(--nogi-light)); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); padding: 7px 14px; font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
+    .btn-ghost { min-height: 36px; background: rgba(255, 255, 255, 0.06); color: var(--ink-sub); border: 1px solid var(--border); padding: 6px 12px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    .btn-mini { padding: 4px 9px; font-size: 0.74rem; border-radius: 8px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.07); color: var(--ink-main); font-weight: 700; }
+    .btn-mini.win-copy { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .btn-mini.danger { border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
+    .timeline-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .archive-details { border: 1px solid rgba(224, 170, 255, 0.5); border-radius: var(--radius-lg); background: radial-gradient(circle at 100% 0%, rgba(199, 125, 255, 0.18), transparent 55%), rgba(138, 43, 226, 0.14); padding: 13px 15px; }
+    .archive-details.is-latest { border-color: rgba(243, 217, 255, 0.78); background: radial-gradient(circle at 100% 0%, rgba(199, 125, 255, 0.32), transparent 58%), rgba(138, 43, 226, 0.24); }
+    .archive-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--font-serif); font-style: italic; font-size: 1.06rem; font-weight: 700; letter-spacing: 0.06em; color: #f7eaff; user-select: none; }
+    .archive-summary::-webkit-details-marker { display: none; }
+    .archive-summary-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .release-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: var(--font-display); font-style: italic; font-size: 0.88rem; letter-spacing: 0.1em; color: #ffffff; background: rgba(138, 43, 226, 0.45); border: 1px solid rgba(224, 170, 255, 0.45); }
+    .archive-toggle-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: var(--ink-sub); background: rgba(138, 43, 226, 0.26); border: 1px solid var(--border); white-space: nowrap; }
+    .archive-toggle-badge::after { content: "開く ▼"; }
+    .archive-details[open] .archive-toggle-badge::after { content: "閉じる ▲"; }
+    .archive-details[open] .archive-summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(224, 170, 255, 0.22); }
+    .song-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .song-card { padding: 11px 13px; border: 1px solid rgba(224, 170, 255, 0.16); border-radius: 12px; background: rgba(138, 43, 226, 0.09); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .song-card.featured { border-color: rgba(224, 170, 255, 0.65); background: linear-gradient(135deg, rgba(138, 43, 226, 0.34), rgba(90, 24, 154, 0.26)); }
+    .song-main { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 700; }
+    .song-main strong { font-family: var(--font-display); font-style: italic; font-size: 1rem; letter-spacing: 0.08em; }
+    .song-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(199, 125, 255, 0.2); border: 1px solid rgba(224, 170, 255, 0.35); color: #f7ecff; white-space: nowrap; }
+    .bar-track { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--nogi-deep), var(--nogi-purple), var(--nogi-soft)); transition: width 0.28s ease; }
+    .progress-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; font-weight: 700; }
+    .checklist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .checklist li { border: 1px solid rgba(224, 170, 255, 0.16); border-radius: var(--radius-md); padding: 10px 12px; display: flex; align-items: center; gap: 10px; background: rgba(138, 43, 226, 0.1); min-height: 46px; }
+    .checklist input[type="checkbox"] { width: 20px; height: 20px; accent-color: #c77dff; cursor: pointer; flex-shrink: 0; }
+    .checklist label { cursor: pointer; flex: 1; font-size: 0.9rem; }
+    .checklist label.done { text-decoration: line-through; color: #9a88c4; }
+    .link-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .link-card { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; min-height: 52px; border-radius: var(--radius-lg); border: 1px solid var(--border); text-decoration: none; color: var(--ink-main); font-weight: 700; background: rgba(138, 43, 226, 0.12); }
+
+    .site-footer {
+      padding: 16px 18px; border-radius: var(--radius-lg); background: rgba(7, 5, 17, 0.78);
+      border: 1px solid rgba(224, 170, 255, 0.2); font-size: 0.76rem; color: var(--ink-sub); line-height: 1.7;
+    }
+    .site-footer-title { font-weight: 800; color: #f3e8ff; margin-bottom: 4px; }
+    .site-footer a { color: var(--nogi-soft); text-decoration: underline; }
+
+    @media (min-width: 700px) {
+      .stage-wrap { padding: 0 20px; margin: 24px auto 76px; gap: 22px; }
+      .guide-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero { padding: 36px 28px 28px; }
+      .section { padding: 26px; }
+      .countdown-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .quick-bar { grid-template-columns: 2fr 1.2fr 1.4fr auto; align-items: center; }
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .arena-banner { flex-direction: row; align-items: flex-start; padding: 18px 20px 58px; }
+      .gen-grid { grid-template-columns: minmax(0, 1fr); }
+      .checklist { grid-template-columns: minmax(0, 1fr); }
+      .link-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-screen, .splash-title, .splash-rule, .splash-laser, .splash-flash, .splash-ring,
+      .reveal, .pill-live::before, .bar-fill, .link-card, button, .page-bg-photo { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg-stack" id="pageBgStack" aria-hidden="true">
+    <div class="page-bg-scrim"></div>
+  </div>
+
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="splash-laser"></div><div class="splash-flash"></div><div class="splash-ring"></div><div class="splash-ring splash-ring--2"></div>
+    <div class="splash-title">NOGIZAKA46</div><div class="splash-rule"></div>
+  </div>
+  <div class="stage-beams" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">NOGIZAKA46</div>
+      <nav class="nav" aria-label="ページ内ナビゲーション">
+        <a href="#sec-countdown">COUNTDOWN</a>
+        <a href="#sec-schedule">SCHEDULE</a>
+        <a href="#sec-live-mgr">LIVE MGR</a>
+        <a href="#sec-lottery">TICKETS</a>
+        <a href="#sec-penlight">PENLIGHT</a>
+        <a href="#sec-songs">SONGS</a>
+        <a href="#sec-check">ITEMS</a>
+        <a href="#sec-links">LINKS</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="top-btn-auth" id="openAuthModalBtn"><span class="top-dot"></span><span id="topAuthLabel">ログイン / 新規登録</span></button>
+        <button type="button" class="top-btn-guide" id="openGuideModalBtn">GUIDE</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h2 class="modal-title" id="authModalTitle">ログイン / 新規登録</h2>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="auth-tabs" id="authModeTabs">
+        <button type="button" class="tab-btn active" data-mode="login">ログイン</button>
+        <button type="button" class="tab-btn" data-mode="signup">新規登録</button>
+        <button type="button" class="btn-ghost" id="logoutBtn" style="display:none;">ログアウト</button>
+      </div>
+      <form class="auth-stack" id="authForm">
+        <div class="form-field"><label for="authEmail">メールアドレス</label><input type="email" id="authEmail" required autocomplete="email" placeholder="name@example.com" /></div>
+        <div class="form-field"><label for="authPassword">パスワード（8文字以上）</label><input type="password" id="authPassword" required minlength="8" autocomplete="current-password" placeholder="••••••••" /></div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">ログイン</button>
+      </form>
+      <div class="auth-status is-warn" id="authStatus">未ログインです。ログインするとデータが保存・同期されます。</div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-window is-wide">
+      <div class="modal-head">
+        <h2 class="modal-title" id="guideModalTitle">サイト閲覧 / 登録方法</h2>
+        <button type="button" class="modal-close" data-close-modal="guideModal" aria-label="閉じる">✕</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h3>❶ サイト閲覧方法</h3>
+          <ul>
+            <li><strong>NEXT LIVE</strong>：直近の参戦予定（なければ今後の最新スケジュール）までのカウントダウンを表示。会場に合わせて背景写真も自動で切り替わります。</li>
+            <li><strong>今後のライブスケジュール一覧</strong>：終了した公演は自動的に非表示となり、これから開催される公演のみが表示されます。</li>
+            <li><strong>Team EFFORT / Team SMILE</strong>：有明アリーナの該当公演カード内の「メンバーを見る」を押すと出演メンバー一覧が開閉します。</li>
+          </ul>
+        </div>
+        <div class="guide-box">
+          <h3>❷ ログイン / 新規登録方法</h3>
+          <ol>
+            <li>右上の<strong>ログイン / 新規登録</strong>を開き、<strong>新規登録</strong>タブでメールアドレスとパスワード（8文字以上）を入力して送信。</li>
+            <li>届いた確認メールのリンクを押して認証完了後、<strong>ログイン</strong>タブからログイン。</li>
+          </ol>
+          <div class="guide-merit">
+            <div class="guide-merit-title">新規登録・ログインするとできること</div>
+            <ul>
+              <li><strong>自分専用のライブ履歴・参戦予定の保存</strong>（座席番号・チケット費用・セトリやMCの感想メモも記録）</li>
+              <li><strong>チケット抽選の当落管理</strong>（申込先行ごとの結果待ち・当選・落選の記録と当選率の自動集計）</li>
+              <li><strong>持ち物チェック状態の保存</strong>（遠征やライブ当日の準備状況をそのまま保持）</li>
+              <li><strong>スマホ・PC間でのデータ同期</strong>（同じアカウントでログインすれば別の端末からも閲覧・編集可能）</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-box">
+          <h3>❸ ライブ・チケット登録方法</h3>
+          <ol>
+            <li><strong>詳細追加</strong>（または1行入力バー）から公演名・会場・日時・座席やメモを入力して登録。</li>
+            <li><strong>チケット管理</strong>で申込先行を登録し、結果が出たらステータスを<strong>当選 / 落選</strong>に更新。</li>
+            <li><strong>当選</strong>になったら<strong>参戦に追加</strong>を押すと、ライブ管理の参戦予定へそのまま反映。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <section class="hero reveal" id="sec-countdown">
+      <div class="hero-top"><span class="pill" id="venuePill">ARENA STAGE</span><span class="pill pill-live" id="liveBadge">AUTO SYNC</span></div>
+      <h1>NEXT LIVE</h1>
+      <p class="hero-lead">今後のスケジュール自動更新（<span class="tag-venue">現地参戦</span> / <span class="tag-stream">配信視聴</span>）</p>
+      <div class="selector-row"><select id="targetSelect" aria-label="対象公演"></select></div>
+      <div class="countdown-grid" aria-live="polite">
+        <div class="time-box"><div class="time-num" id="cdDays">00</div><div class="time-unit">DAYS</div></div>
+        <div class="time-box"><div class="time-num" id="cdHours">00</div><div class="time-unit">HOURS</div></div>
+        <div class="time-box"><div class="time-num" id="cdMins">00</div><div class="time-unit">MINUTES</div></div>
+        <div class="time-box"><div class="time-num" id="cdSecs">00</div><div class="time-unit">SECONDS</div></div>
+      </div>
+      <div class="arena-banner">
+        <div><div class="banner-title" id="bannerTitle">MAIN STAGE &amp; PENLIGHT SEA</div><div class="banner-sub" id="bannerSub">UPCOMING SCHEDULE · 43RD SG KIMI LOSS · PACKING LIST</div></div>
+        <div class="banner-clock" id="targetClock">開演予定: --</div>
+        <div class="penlight-sea" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="sec-schedule">
+      <div class="section-head"><h2>今後のライブスケジュール一覧</h2><span class="note" id="scheduleCountNote">集計中...</span></div>
+      <div class="schedule-list" id="scheduleBody"></div>
+    </section>
+
+    <section class="section reveal" id="sec-live-mgr">
+      <div class="section-head"><h2>ライブ管理</h2><button type="button" class="btn-primary" id="toggleLiveFormBtn">詳細追加</button></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">参戦予定 / 配信</div><div class="kpi-val" id="kpiLivePlan">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">参戦済</div><div class="kpi-val is-win" id="kpiLiveDone">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">登録数</div><div class="kpi-val" id="kpiLiveTotal">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">累計費用</div><div class="kpi-val" id="kpiLiveCost">¥0</div></div>
+      </div>
+      <form class="quick-bar" id="liveQuickForm">
+        <input type="text" id="lqTitle" placeholder="公演名（例：15th YEAR BIRTHDAY LIVE at ARIAKE ARENA）" required />
+        <input type="text" id="lqVenue" placeholder="会場（例：有明アリーナ）" required />
+        <input type="datetime-local" id="lqStart" required />
+        <button type="submit" class="btn-primary">＋ 追加</button>
+      </form>
+      <form class="editor-panel" id="liveForm">
+        <input type="hidden" id="liveEditId" />
+        <div class="form-grid">
+          <div class="form-field"><label for="liveTitle">公演タイトル *</label><input type="text" id="liveTitle" required /></div>
+          <div class="form-field"><label for="liveVenue">会場 / 視聴方法 *</label><input type="text" id="liveVenue" required /></div>
+          <div class="form-field"><label for="liveStart">開演日時 *</label><input type="datetime-local" id="liveStart" required /></div>
+          <div class="form-field"><label for="liveStatus">ステータス</label><select id="liveStatus"><option value="plan">参戦予定</option><option value="stream">配信視聴</option><option value="done">参戦済</option><option value="skip">見送り</option></select></div>
+          <div class="form-field"><label for="liveSeat">座席番号</label><input type="text" id="liveSeat" placeholder="例：アリーナB3ブロック 12番" /></div>
+          <div class="form-field"><label for="liveCost">費用（円）</label><input type="number" id="liveCost" min="0" step="100" placeholder="0" /></div>
+          <div class="form-field"><label for="liveMemo">セトリ・MC・感想メモ</label><textarea id="liveMemo" placeholder="メモを残せます"></textarea></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn-ghost" id="cancelLiveFormBtn">キャンセル</button><button type="submit" class="btn-primary">保存</button></div>
+      </form>
+      <div class="toolbar-row">
+        <div class="tab-group" id="liveFilterTabs"><button type="button" class="tab-btn active" data-filter="all">すべて</button><button type="button" class="tab-btn" data-filter="upcoming">参戦予定・配信</button><button type="button" class="tab-btn" data-filter="done">参戦済</button></div>
+        <span class="note" id="liveMgrCountNote">0件</span>
+      </div>
+      <div class="schedule-list" id="liveMgrBody"></div>
+    </section>
+
+    <section class="section reveal" id="sec-lottery">
+      <div class="section-head"><h2>チケット管理</h2><button type="button" class="btn-primary" id="toggleLotFormBtn">詳細追加</button></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">申込件数</div><div class="kpi-val" id="kpiLotTotal">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">当選</div><div class="kpi-val is-win" id="kpiLotWin">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">当選率</div><div class="kpi-val is-win" id="kpiLotRate">--%</div></div>
+        <div class="kpi-card"><div class="kpi-label">結果待ち</div><div class="kpi-val is-wait" id="kpiLotWait">0</div></div>
+      </div>
+      <form class="quick-bar" id="lotQuickForm">
+        <input type="text" id="tqRound" placeholder="先行名（例：モバイル1次）" required />
+        <input type="text" id="tqEvent" placeholder="公演名（例：15th YEAR BIRTHDAY LIVE）" required />
+        <input type="datetime-local" id="tqResult" />
+        <button type="submit" class="btn-primary">＋ 申込登録</button>
+      </form>
+      <form class="editor-panel" id="lotForm">
+        <input type="hidden" id="lotEditId" />
+        <div class="form-grid">
+          <div class="form-field"><label for="lotRound">先行・受付名 *</label><input type="text" id="lotRound" required /></div>
+          <div class="form-field"><label for="lotEvent">対象公演名 *</label><input type="text" id="lotEvent" required /></div>
+          <div class="form-field"><label for="lotVenue">会場 / 視聴方法</label><input type="text" id="lotVenue" placeholder="例：有明アリーナ" /></div>
+          <div class="form-field"><label for="lotLiveDate">公演日時（参戦コピー用）</label><input type="datetime-local" id="lotLiveDate" /></div>
+          <div class="form-field"><label for="lotResultDate">当落発表日時</label><input type="datetime-local" id="lotResultDate" /></div>
+          <div class="form-field"><label for="lotStatus">ステータス</label><select id="lotStatus"><option value="plan">申込予定</option><option value="wait">結果待ち</option><option value="win">当選</option><option value="lose">落選</option></select></div>
+          <div class="form-field"><label for="lotMemo">枚数・入金期限・メモ</label><input type="text" id="lotMemo" placeholder="例：2枚 / クレカ決済" /></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn-ghost" id="cancelLotFormBtn">キャンセル</button><button type="submit" class="btn-primary">保存</button></div>
+      </form>
+      <div class="toolbar-row">
+        <div class="tab-group" id="lotFilterTabs"><button type="button" class="tab-btn active" data-filter="all">すべて</button><button type="button" class="tab-btn" data-filter="wait">結果待ち・予定</button><button type="button" class="tab-btn" data-filter="win">当選</button><button type="button" class="tab-btn" data-filter="lose">落選</button></div>
+        <span class="note" id="lotCountNote">0件</span>
+      </div>
+      <div class="schedule-list" id="lotteryBody"></div>
+    </section>
+
+    <section class="section reveal" id="sec-penlight">
+      <div class="section-head"><h2>個別ペンライトカラー（期別）</h2></div>
+      <div class="gen-grid">
+        <div class="gen-card reveal"><div class="gen-card-head"><div>6期生</div><span>11名</span></div><table><thead><tr><th>メンバー</th><th>カラー</th><th>表示</th></tr></thead><tbody>
+          <tr><td>愛宕 心響</td><td>ピンク × 青</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#3b82f6;"></span></td></tr>
+          <tr><td>大越 ひなの</td><td>白 × 黄色</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#facc15;"></span></td></tr>
+          <tr><td>小津 玲奈</td><td>紫 × ターコイズ</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#2dd4bf;"></span></td></tr>
+          <tr><td>海邉 朱莉</td><td>青 × 赤</td><td><span class="swatch" style="background:#3b82f6;"></span><span class="swatch" style="background:#ef4444;"></span></td></tr>
+          <tr><td>川端 晃菜</td><td>緑 × 水色</td><td><span class="swatch" style="background:#22c55e;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>鈴木 佑捺</td><td>白 × 水色</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>瀬戸口 心月</td><td>青 × 黄色</td><td><span class="swatch" style="background:#3b82f6;"></span><span class="swatch" style="background:#facc15;"></span></td></tr>
+          <tr><td>長嶋 凛桜</td><td>ピンク × オレンジ</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#fb923c;"></span></td></tr>
+          <tr><td>増田 三莉音</td><td>青 × 青</td><td><span class="swatch" style="background:#3b82f6;"></span><span class="swatch" style="background:#3b82f6;"></span></td></tr>
+          <tr><td>森平 麗心</td><td>黄色 × 黄色</td><td><span class="swatch" style="background:#facc15;"></span><span class="swatch" style="background:#facc15;"></span></td></tr>
+          <tr><td>矢田 萌華</td><td>白 × 紫</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#8a2be2;"></span></td></tr>
+        </tbody></table></div>
+        <div class="gen-card reveal"><div class="gen-card-head"><div>5期生</div><span>11名</span></div><table><thead><tr><th>メンバー</th><th>カラー</th><th>表示</th></tr></thead><tbody>
+          <tr><td>五百城 茉央</td><td>ターコイズ × 青</td><td><span class="swatch" style="background:#2dd4bf;"></span><span class="swatch" style="background:#3b82f6;"></span></td></tr>
+          <tr><td>池田 瑛紗</td><td>白 × 緑</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#22c55e;"></span></td></tr>
+          <tr><td>一ノ瀬 美空</td><td>水色 × 水色</td><td><span class="swatch" style="background:#38bdf8;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>井上 和</td><td>白 × 赤</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#ef4444;"></span></td></tr>
+          <tr><td>岡本 姫奈</td><td>紫 × 青</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#3b82f6;"></span></td></tr>
+          <tr><td>小川 彩</td><td>白 × 白</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#f8fafc;"></span></td></tr>
+          <tr><td>奥田 いろは</td><td>ピンク × 黄緑</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#a3e635;"></span></td></tr>
+          <tr><td>川﨑 桜</td><td>ピンク × 緑</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#22c55e;"></span></td></tr>
+          <tr><td>菅原 咲月</td><td>ピンク × 水色</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>冨里 奈央</td><td>ターコイズ × ターコイズ</td><td><span class="swatch" style="background:#2dd4bf;"></span><span class="swatch" style="background:#2dd4bf;"></span></td></tr>
+          <tr><td>中西 アルノ</td><td>ターコイズ × 水色</td><td><span class="swatch" style="background:#2dd4bf;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+        </tbody></table></div>
+        <div class="gen-card reveal"><div class="gen-card-head"><div>4期生</div><span>9名</span></div><table><thead><tr><th>メンバー</th><th>カラー</th><th>表示</th></tr></thead><tbody>
+          <tr><td>遠藤 さくら</td><td>白 × ピンク</td><td><span class="swatch" style="background:#f8fafc;"></span><span class="swatch" style="background:#f472b6;"></span></td></tr>
+          <tr><td>賀喜 遥香</td><td>オレンジ × 緑</td><td><span class="swatch" style="background:#fb923c;"></span><span class="swatch" style="background:#22c55e;"></span></td></tr>
+          <tr><td>金川 紗耶</td><td>赤 × 水色</td><td><span class="swatch" style="background:#ef4444;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>黒見 明香</td><td>紫 × 緑</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#22c55e;"></span></td></tr>
+          <tr><td>柴田 柚菜</td><td>青 × 黄緑</td><td><span class="swatch" style="background:#3b82f6;"></span><span class="swatch" style="background:#a3e635;"></span></td></tr>
+          <tr><td>田村 真佑</td><td>紫 × 水色</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#38bdf8;"></span></td></tr>
+          <tr><td>筒井 あやめ</td><td>紫 × 紫</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#8a2be2;"></span></td></tr>
+          <tr><td>林 瑠奈</td><td>ピンク × ピンク</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#f472b6;"></span></td></tr>
+          <tr><td>弓木 奈於</td><td>赤 × 黄緑</td><td><span class="swatch" style="background:#ef4444;"></span><span class="swatch" style="background:#a3e635;"></span></td></tr>
+        </tbody></table></div>
+        <div class="gen-card reveal"><div class="gen-card-head"><div>3期生</div><span>2名</span></div><table><thead><tr><th>メンバー</th><th>カラー</th><th>表示</th></tr></thead><tbody>
+          <tr><td>伊藤 理々杏</td><td>紫 × 赤</td><td><span class="swatch" style="background:#8a2be2;"></span><span class="swatch" style="background:#ef4444;"></span></td></tr>
+          <tr><td>岩本 蓮加</td><td>ピンク × 赤</td><td><span class="swatch" style="background:#f472b6;"></span><span class="swatch" style="background:#ef4444;"></span></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="sec-songs">
+      <div class="section-head"><h2>NEW SONGS</h2></div>
+      <div class="timeline-list">
+        <details class="archive-details is-latest" open>
+          <summary class="archive-summary"><span class="archive-summary-left"><span class="release-tag">43rd SG</span><span>43rd『君ロス』 2026年12月2日</span></span><span class="archive-toggle-badge"></span></summary>
+          <div class="song-grid">
+            <div class="song-card featured"><div class="song-main"><strong>NEW</strong>君ロス</div><span class="song-tag">表題</span></div>
+            <div class="song-card featured"><div class="song-main"><strong>NEW</strong>一度好きになった人</div><span class="song-tag">6期生曲</span></div>
+            <div class="song-card featured"><div class="song-main"><strong>#49</strong>編集</div><span class="song-tag">アンダー</span></div>
+            <div class="song-card"><div class="song-main"><strong>C/W</strong>こんな日曜日に…</div><span class="song-tag">TYPE-C</span></div>
+            <div class="song-card"><div class="song-main"><strong>C/W</strong>キスのイニシアティブ</div><span class="song-tag">TYPE-D</span></div>
+            <div class="song-card"><div class="song-main"><strong>C/W</strong>Miss Tiara</div><span class="song-tag">通常盤</span></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section reveal" id="sec-check">
+      <div class="section-head"><h2>持ち物チェックリスト一覧</h2><button type="button" class="btn-ghost" id="resetChecks">リセット</button></div>
+      <div class="progress-head"><span id="checkCount">達成率: 0% (0 / 8)</span></div>
+      <div class="bar-track"><div class="bar-fill" id="checkBar"></div></div>
+      <ul class="checklist" id="checklist"></ul>
+    </section>
+
+    <section class="section reveal" id="sec-links">
+      <div class="section-head"><h2>外部リンク</h2></div>
+      <div class="link-grid" id="externalLinksGrid"></div>
+    </section>
+
+    <footer class="site-footer reveal">
+      <div class="site-footer-title">背景画像の出典・ライセンス表記（Wikimedia Commons）</div>
+      <div id="licenseCreditsList"></div>
+    </footer>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+      const isConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_REF") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+      let sb = null;
+      try {
+        if (isConfigured && window.supabase && typeof window.supabase.createClient === "function") {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (_) { sb = null; }
+
+      /* =========================================================
+         全会場設定（実在するWikimedia CommonsファイルURL）
+         ========================================================= */
+      const VENUE_CONFIG = [
+        {
+          id: "budokan",
+          name: "日本武道館",
+          keywords: ["武道館"],
+          officialUrl: "https://www.nipponbudokan.or.jp/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Nippon_Budokan_2010.jpg?width=1600",
+          creditText: "「Nippon Budokan 2010.jpg」 by Wiiii",
+          licenseName: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Nippon_Budokan_2010.jpg"
+        },
+        {
+          id: "ariake",
+          name: "有明アリーナ",
+          keywords: ["有明"],
+          officialUrl: "https://www.ariake-arena.tokyo/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9C%89%E6%98%8E%E3%82%A2%E3%83%AA%E3%83%BC%E3%83%8A_2024%E5%B9%B412%E6%9C%8816%E6%97%A5%E3%81%AE%E6%9D%B1%E4%BA%AC_202412161406_IMG_4936.jpg?width=1600",
+          creditText: "「有明アリーナ 2024年12月16日の東京」 by Yuji.iwata",
+          licenseName: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Ariake_Arena"
+        },
+        {
+          id: "tokyo_dome",
+          name: "東京ドーム",
+          keywords: ["東京ドーム"],
+          officialUrl: "https://www.tokyo-dome.co.jp/dome/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo_Dome_20170924_1900.jpg?width=1600",
+          creditText: "「Tokyo Dome 20170924 1900.jpg」",
+          licenseName: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Tokyo_Dome_20170924_1900.jpg"
+        },
+        {
+          id: "makomanai",
+          name: "真駒内セキスイハイムアイスアリーナ",
+          keywords: ["真駒内"],
+          officialUrl: "https://www.makomanai.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Makomanai_Ice_Arena.jpg?width=1600",
+          creditText: "「Makomanai Ice Arena.jpg」",
+          licenseName: "GFDL / CC BY-SA",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Makomanai_Ice_Arena.jpg"
+        },
+        {
+          id: "sekisui_miyagi",
+          name: "セキスイハイムスーパーアリーナ",
+          keywords: ["セキスイハイムスーパーアリーナ", "グランディ"],
+          officialUrl: "https://www.gc-miyagi.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Sekisui_Heim_Super_Arena_viewed_from_the_south.JPG?width=1600",
+          creditText: "「Sekisui Heim Super Arena viewed from the south.JPG」 by neuropower",
+          licenseName: "Public Domain",
+          licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Sekisui_Heim_Super_Arena_viewed_from_the_south.JPG"
+        },
+        {
+          id: "anabuki_kagawa",
+          name: "あなぶきアリーナ香川",
+          keywords: ["あなぶきアリーナ"],
+          officialUrl: "https://kagawa-arena.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Kagawa-Arena.jpg?width=1600",
+          creditText: "「Kagawa-Arena.jpg」 by UJX.ST",
+          licenseName: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Kagawa-Arena.jpg"
+        },
+        {
+          id: "osaka_jo_hall",
+          name: "大阪城ホール",
+          keywords: ["大阪城ホール"],
+          officialUrl: "https://www.osaka-jo-hall.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Osaka-Jo_Hall.jpg?width=1600",
+          creditText: "「Osaka-Jo Hall.jpg」 by KENPEI",
+          licenseName: "CC BY-SA 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Osaka-Jo_Hall.jpg"
+        },
+        {
+          id: "portmesse_nagoya",
+          name: "ポートメッセなごや 第1展示館",
+          keywords: ["ポートメッセなごや"],
+          officialUrl: "https://portmesse.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Port_Messe_Nagoya_Hall_1.jpg?width=1600",
+          creditText: "「Port Messe Nagoya」",
+          licenseName: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/Category:Port_Messe_Nagoya"
+        },
+        {
+          id: "marine_messe_fukuoka",
+          name: "マリンメッセ福岡A館",
+          keywords: ["マリンメッセ福岡"],
+          officialUrl: "https://www.marinemesse.or.jp/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Marine_Messe_Fukuoka_20161006.jpg?width=1600",
+          creditText: "「Marine Messe Fukuoka 20161006.jpg」 by そらみみ",
+          licenseName: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Marine_Messe_Fukuoka_20161006.jpg"
+        },
+        {
+          id: "jingu",
+          name: "明治神宮野球場",
+          keywords: ["神宮"],
+          officialUrl: "https://www.jingu-stadium.com/",
+          photoUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Meiji_Jingu_Stadium_(entrance).jpg?width=1600",
+          creditText: "「Meiji Jingu Stadium (entrance).jpg」 by Lombroso",
+          licenseName: "Public Domain",
+          licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+          sourceUrl: "https://commons.wikimedia.org/wiki/File:Meiji_Jingu_Stadium_(entrance).jpg"
+        }
+      ];
+
+      const pageBgStack = document.getElementById("pageBgStack");
+      const bgScrim = pageBgStack.querySelector(".page-bg-scrim");
+      const bgLayers = new Map();
+      VENUE_CONFIG.forEach(v => {
+        if (!v.photoUrl) return;
+        const div = document.createElement("div");
+        div.className = "page-bg-photo";
+        div.dataset.venueId = v.id;
+        div.style.backgroundImage = `url("${v.photoUrl}")`;
+        pageBgStack.insertBefore(div, bgScrim);
+        bgLayers.set(v.id, div);
+      });
+
+      function updateVenueBackground(venueName) {
+        const name = String(venueName || "");
+        let matchedId = null;
+        for (const v of VENUE_CONFIG) {
+          if (v.photoUrl && v.keywords.some(kw => name.includes(kw))) {
+            matchedId = v.id;
+            break;
+          }
+        }
+        if (!matchedId && bgLayers.has("ariake")) matchedId = "ariake";
+        bgLayers.forEach((el, id) => el.classList.toggle("is-active", id === matchedId));
+      }
+
+      /* 外部リンク（公式ニュース2件を除外） */
+      const externalLinksGrid = document.getElementById("externalLinksGrid");
+      const allLinkCards = [
+        { label: "乃木坂46 公式サイト", url: "https://www.nogizaka46.com/" },
+        ...VENUE_CONFIG.map(v => ({ label: `${v.name} 公式サイト`, url: v.officialUrl }))
+      ];
+      externalLinksGrid.innerHTML = allLinkCards.map(item =>
+        `<a class="link-card" href="${item.url}" target="_blank" rel="noopener"><span>${item.label}</span><span>↗</span></a>`
+      ).join("");
+
+      const licenseCreditsList = document.getElementById("licenseCreditsList");
+      licenseCreditsList.innerHTML = VENUE_CONFIG.filter(v => v.photoUrl && v.creditText).map(v =>
+        `<div>・${v.name}：${v.creditText}（<a href="${v.licenseUrl}" target="_blank" rel="noopener">${v.licenseName}</a> / <a href="${v.sourceUrl}" target="_blank" rel="noopener">Wikimedia Commons</a>）</div>`
+      ).join("");
+
+      function openModal(id) {
+        document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("is-open"));
+        const target = document.getElementById(id);
+        if (target) target.classList.add("is-open");
+      }
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("is-open"));
+      }
+      document.getElementById("openAuthModalBtn").addEventListener("click", () => openModal("authModal"));
+      document.getElementById("openGuideModalBtn").addEventListener("click", () => openModal("guideModal"));
+      document.querySelectorAll("[data-close-modal]").forEach(btn => btn.addEventListener("click", closeAllModals));
+      document.querySelectorAll(".modal-backdrop").forEach(bg => bg.addEventListener("click", (e) => { if (e.target === bg) closeAllModals(); }));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAllModals(); });
+
+      const splash = document.getElementById("splashScreen");
+      if (splash) window.setTimeout(() => splash.classList.add("is-hidden"), 4600);
+
+      const revealEls = Array.from(document.querySelectorAll(".reveal"));
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); } });
+        }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+        revealEls.forEach((el) => io.observe(el));
+      } else { revealEls.forEach((el) => el.classList.add("is-visible")); }
+
+      /* =========================================================
+         チームメンバー定義（各公演カード内の折りたたみで使用）
+         ========================================================= */
+      const TEAM_MEMBERS = {
+        "Team EFFORT": "遠藤さくら、井上和、大越ひなの、小川彩、金川紗耶、川﨑桜、川端晃菜、黒見明香、柴田柚菜、菅原咲月、瀬戸口心月、田村真佑、冨里奈央、長嶋凛桜、森平麗心",
+        "Team SMILE": "賀喜遥香、愛宕心響、五百城茉央、池田瑛紗、一ノ瀬美空、岩本蓮加、岡本姫奈、小津玲奈、海邉朱莉、鈴木佑捺、筒井あやめ、中西アルノ、林瑠奈、増田三莉音、矢田萌華、弓木奈於"
+      };
+
+      /* =========================================================
+         ライブスケジュール（開演日時を過ぎた公演は自動で非表示）
+         ========================================================= */
+      const SCHEDULE_EVENTS = [
+        /* 乃木坂スター誕生！SIX LIVE（2027年1月16日・17日） */
+        { id: "star6_1", title: "乃木坂スター誕生！SIX LIVE", venue: "有明アリーナ", start: "2027-01-16T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "先輩ゲスト：奥田いろは" },
+        { id: "star6_2_d", title: "乃木坂スター誕生！SIX LIVE アンコール（昼公演）", venue: "有明アリーナ", start: "2027-01-17T12:00:00+09:00", timeInfo: "開場 10:30 / 開演 12:00", guest: "4・5・6期生" },
+        { id: "star6_2_n", title: "乃木坂スター誕生！SIX LIVE（夜公演）", venue: "有明アリーナ", start: "2027-01-17T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "先輩ゲスト：菅原咲月" },
+
+        /* 15th YEAR BIRTHDAY LIVE at ARIAKE ARENA */
+        { id: "b15_a1", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-17T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
+        { id: "b15_a2", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-18T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team EFFORT", team: "Team EFFORT" },
+        { id: "b15_a3", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-19T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
+        { id: "b15_a4_d", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA（昼公演）", venue: "有明アリーナ", start: "2027-02-20T12:00:00+09:00", timeInfo: "開場 10:30 / 開演 12:00", guest: "Team SMILE", team: "Team SMILE" },
+        { id: "b15_a4_n", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA（夜公演）", venue: "有明アリーナ", start: "2027-02-20T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team EFFORT", team: "Team EFFORT" },
+        { id: "b15_a5_d", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA（昼公演）", venue: "有明アリーナ", start: "2027-02-21T12:00:00+09:00", timeInfo: "開場 10:30 / 開演 12:00", guest: "Team EFFORT", team: "Team EFFORT" },
+        { id: "b15_a5_n", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA（夜公演）", venue: "有明アリーナ", start: "2027-02-21T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team SMILE", team: "Team SMILE" },
+        { id: "b15_a6", title: "15th YEAR BIRTHDAY LIVE at ARIAKE ARENA", venue: "有明アリーナ", start: "2027-02-22T18:00:00+09:00", timeInfo: "開場 16:30 / 開演 18:00", guest: "Team EFFORT", team: "Team EFFORT" },
+
+        /* 15th YEAR BIRTHDAY LIVE at TOKYO DOME */
+        { id: "b15_td1", title: "15th YEAR BIRTHDAY LIVE at TOKYO DOME", venue: "東京ドーム", start: "2027-05-01T18:00:00+09:00", timeInfo: "開場 15:30 / 開演 18:00", guest: "" },
+        { id: "b15_td2", title: "15th YEAR BIRTHDAY LIVE at TOKYO DOME", venue: "東京ドーム", start: "2027-05-02T18:00:00+09:00", timeInfo: "開場 15:30 / 開演 18:00", guest: "" },
+
+        /* 乃木坂46 真夏の全国ツアー2027 */
+        { id: "mt27_hk1", title: "乃木坂46 真夏の全国ツアー2027 北海道公演", venue: "真駒内セキスイハイムアイスアリーナ", start: "2027-07-03T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_hk2", title: "乃木坂46 真夏の全国ツアー2027 北海道公演", venue: "真駒内セキスイハイムアイスアリーナ", start: "2027-07-04T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
+        { id: "mt27_my1", title: "乃木坂46 真夏の全国ツアー2027 宮城公演", venue: "セキスイハイムスーパーアリーナ", start: "2027-07-10T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_my2", title: "乃木坂46 真夏の全国ツアー2027 宮城公演", venue: "セキスイハイムスーパーアリーナ", start: "2027-07-11T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
+        { id: "mt27_kg1", title: "乃木坂46 真夏の全国ツアー2027 香川公演", venue: "あなぶきアリーナ香川", start: "2027-07-17T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_kg2", title: "乃木坂46 真夏の全国ツアー2027 香川公演", venue: "あなぶきアリーナ香川", start: "2027-07-18T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
+        { id: "mt27_os1", title: "乃木坂46 真夏の全国ツアー2027 大阪公演", venue: "大阪城ホール", start: "2027-07-20T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_os2", title: "乃木坂46 真夏の全国ツアー2027 大阪公演", venue: "大阪城ホール", start: "2027-07-21T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_ac1", title: "乃木坂46 真夏の全国ツアー2027 愛知公演", venue: "ポートメッセなごや 第1展示館", start: "2027-08-07T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_ac2", title: "乃木坂46 真夏の全国ツアー2027 愛知公演", venue: "ポートメッセなごや 第1展示館", start: "2027-08-08T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
+        { id: "mt27_fk1", title: "乃木坂46 真夏の全国ツアー2027 福岡公演", venue: "マリンメッセ福岡A館", start: "2027-08-14T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_fk2", title: "乃木坂46 真夏の全国ツアー2027 福岡公演", venue: "マリンメッセ福岡A館", start: "2027-08-15T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" },
+        { id: "mt27_tk1", title: "乃木坂46 真夏の全国ツアー2027 東京公演", venue: "明治神宮野球場", start: "2027-09-02T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_tk2", title: "乃木坂46 真夏の全国ツアー2027 東京公演", venue: "明治神宮野球場", start: "2027-09-03T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_tk3", title: "乃木坂46 真夏の全国ツアー2027 東京公演", venue: "明治神宮野球場", start: "2027-09-04T17:30:00+09:00", timeInfo: "開場 16:00 / 開演 17:30", guest: "" },
+        { id: "mt27_tk4", title: "乃木坂46 真夏の全国ツアー2027 東京公演", venue: "明治神宮野球場", start: "2027-09-05T16:30:00+09:00", timeInfo: "開場 15:00 / 開演 16:30", guest: "" }
+      ].slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+
+      function getUpcomingSchedules() {
+        const now = Date.now();
+        return SCHEDULE_EVENTS.filter(ev => Date.parse(ev.start) > now);
+      }
+
+      const FALLBACK_KEY = "nogi_hub_fallback_v1";
+      let currentUser = null;
+      let authMode = "login";
+      let myLives = [], myTickets = [], myChecks = [];
+      let liveFilter = "all", lotFilter = "all", manual = false;
+
+      const openAuthModalBtn = document.getElementById("openAuthModalBtn"), topAuthLabel = document.getElementById("topAuthLabel");
+      const authForm = document.getElementById("authForm"), authSubmitBtn = document.getElementById("authSubmitBtn");
+      const logoutBtn = document.getElementById("logoutBtn"), authStatus = document.getElementById("authStatus"), targetSelect = document.getElementById("targetSelect");
+      const scheduleBody = document.getElementById("scheduleBody"), liveMgrBody = document.getElementById("liveMgrBody"), lotteryBody = document.getElementById("lotteryBody");
+      const liveForm = document.getElementById("liveForm"), lotForm = document.getElementById("lotForm");
+
+      function esc(str) { return String(str ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s])); }
+      function parseMs(str) { if (!str) return NaN; const norm = str.includes("+") || str.endsWith("Z") ? str : str + "+09:00"; return Date.parse(norm); }
+      function setStatus(msg, type = "") { authStatus.textContent = msg; authStatus.className = "auth-status" + (type ? " is-" + type : ""); }
+
+      function loadFallback() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}");
+          myLives = Array.isArray(raw.lives) ? raw.lives : [];
+          myTickets = Array.isArray(raw.tickets) ? raw.tickets : [];
+          myChecks = Array.isArray(raw.checks) ? raw.checks : [];
+        } catch (_) { myLives = []; myTickets = []; myChecks = []; }
+      }
+      function saveFallback() {
+        try { localStorage.setItem(FALLBACK_KEY, JSON.stringify({ lives: myLives, tickets: myTickets, checks: myChecks })); } catch (_) {}
+      }
+
+      document.getElementById("authModeTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-mode]"); if (!btn) return;
+        authMode = btn.dataset.mode;
+        document.querySelectorAll("#authModeTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        authSubmitBtn.textContent = authMode === "signup" ? "新規登録" : "ログイン";
+      });
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sb) { setStatus("接続設定が未完了のため、現在はローカル環境で動作しています。", "warn"); return; }
+        const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPassword").value;
+        authSubmitBtn.disabled = true;
+        try {
+          if (authMode === "signup") {
+            const { error } = await sb.auth.signUp({ email, password });
+            if (error) throw error;
+            setStatus("確認メールを送信しました。メール内のリンク承認後にログインしてください。", "ok");
+          } else {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            authForm.reset();
+            setStatus("ログインしました。データを同期中です。", "ok");
+            window.setTimeout(closeAllModals, 650);
+          }
+        } catch (err) { setStatus(err?.message || "認証処理で問題が発生しました。", "warn"); }
+        finally { authSubmitBtn.disabled = false; }
+      });
+
+      logoutBtn.addEventListener("click", async () => { if (sb) { try { await sb.auth.signOut(); } catch (_) {} } });
+
+      function syncAuthUI() {
+        if (sb && currentUser) {
+          openAuthModalBtn.classList.add("is-synced");
+          topAuthLabel.textContent = "同期中";
+          authForm.style.display = "none";
+          logoutBtn.style.display = "inline-flex";
+          setStatus(`ログイン中: ${currentUser.email || ""}（データが自動保存されます）`, "ok");
+        } else {
+          openAuthModalBtn.classList.remove("is-synced");
+          topAuthLabel.textContent = "ログイン / 新規登録";
+          authForm.style.display = "grid";
+          logoutBtn.style.display = "none";
+          setStatus("未ログインです。ログインするとデータが保存・同期されます。", "warn");
+        }
+      }
+
+      async function loadData() {
+        if (sb && currentUser) {
+          try {
+            const [lRes, tRes, cRes] = await Promise.all([
+              sb.from("user_lives").select("*").eq("user_id", currentUser.id),
+              sb.from("user_tickets").select("*").eq("user_id", currentUser.id),
+              sb.from("user_checks").select("*").eq("user_id", currentUser.id).maybeSingle()
+            ]);
+            if (!lRes.error && !tRes.error) {
+              myLives = (lRes.data || []).map(r => ({ id: r.id, title: r.title, venue: r.venue, start: r.start_at, status: r.status, seat: r.seat, cost: r.cost, memo: r.memo }));
+              myTickets = (tRes.data || []).map(r => ({ id: r.id, round: r.round_name, event: r.event_name, venue: r.venue, liveDate: r.live_date, resultDate: r.result_date, status: r.status, memo: r.memo }));
+              myChecks = Array.isArray(cRes.data?.checked_indices) ? cRes.data.checked_indices : [];
+              manual = false; rebuildTargetSelect(); renderLiveMgr(); renderTickets(); renderChecks(); tick();
+              return;
+            }
+          } catch (_) {}
+          setStatus("クラウド読込に失敗したため、ローカル表示に切り替えました。", "warn");
+        }
+        loadFallback(); manual = false; rebuildTargetSelect(); renderLiveMgr(); renderTickets(); renderChecks(); tick();
+      }
+
+      async function upsertLive(item) {
+        myLives = myLives.some(x => x.id === item.id) ? myLives.map(x => x.id === item.id ? item : x) : [...myLives, item];
+        saveFallback();
+        if (sb && currentUser) {
+          try {
+            const { error } = await sb.from("user_lives").upsert({ id: item.id, user_id: currentUser.id, title: item.title, venue: item.venue, start_at: item.start, status: item.status, seat: item.seat, cost: item.cost, memo: item.memo, updated_at: new Date().toISOString() });
+            if (error) setStatus("ローカル保存済み（クラウド同期は未完了）", "warn");
+          } catch (_) { setStatus("ローカル保存済み（クラウド同期は未完了）", "warn"); }
+        }
+        rebuildTargetSelect(); renderLiveMgr(); tick();
+      }
+
+      async function deleteLive(id) {
+        myLives = myLives.filter(x => x.id !== id);
+        saveFallback();
+        if (sb && currentUser) { try { await sb.from("user_lives").delete().eq("id", id).eq("user_id", currentUser.id); } catch (_) {} }
+        rebuildTargetSelect(); renderLiveMgr(); tick();
+      }
+
+      async function upsertTicket(item) {
+        myTickets = myTickets.some(x => x.id === item.id) ? myTickets.map(x => x.id === item.id ? item : x) : [item, ...myTickets];
+        saveFallback();
+        if (sb && currentUser) {
+          try {
+            const { error } = await sb.from("user_tickets").upsert({ id: item.id, user_id: currentUser.id, round_name: item.round, event_name: item.event, venue: item.venue, live_date: item.liveDate, result_date: item.resultDate, status: item.status, memo: item.memo, updated_at: new Date().toISOString() });
+            if (error) setStatus("ローカル保存済み（クラウド同期は未完了）", "warn");
+          } catch (_) { setStatus("ローカル保存済み（クラウド同期は未完了）", "warn"); }
+        }
+        renderTickets();
+      }
+
+      async function deleteTicket(id) {
+        myTickets = myTickets.filter(x => x.id !== id);
+        saveFallback();
+        if (sb && currentUser) { try { await sb.from("user_tickets").delete().eq("id", id).eq("user_id", currentUser.id); } catch (_) {} }
+        renderTickets();
+      }
+
+      async function saveChecks(indices) {
+        myChecks = indices; saveFallback();
+        if (sb && currentUser) { try { await sb.from("user_checks").upsert({ user_id: currentUser.id, checked_indices: indices, updated_at: new Date().toISOString() }); } catch (_) {} }
+      }
+
+      function renderSchedule() {
+        const upcoming = getUpcomingSchedules();
+        document.getElementById("scheduleCountNote").textContent = `${upcoming.length}公演掲載中（終了済は自動非表示）`;
+        if (!upcoming.length) {
+          scheduleBody.innerHTML = `<div class="sched-card">現在開催予定の公演はありません。新しい日程が発表され次第追加してください。</div>`;
+          return;
+        }
+        scheduleBody.innerHTML = upcoming.map(ev => {
+          const dt = new Date(ev.start);
+          const dateLabel = dt.toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", weekday: "short" });
+          const guestHtml = ev.guest ? `<span class="guest-badge">${ev.guest}</span>` : "";
+          const teamHtml = (ev.team && TEAM_MEMBERS[ev.team])
+            ? `<details class="team-details-inline"><summary class="team-summary-inline"><span>${ev.team} 出演メンバー</span><span class="team-badge-inline"></span></summary><div class="team-members-inline">${TEAM_MEMBERS[ev.team]}</div></details>`
+            : "";
+          return `<div class="sched-card"><div class="sched-top"><span>${dateLabel}</span><span class="venue-badge">${ev.venue}</span></div><div class="sched-title">${ev.title}</div><div class="sched-bottom"><span>${ev.timeInfo || "-"}</span>${guestHtml}</div>${teamHtml}</div>`;
+        }).join("");
+      }
+
+      function getCountdownItems() {
+        const now = Date.now();
+        const activeLives = myLives
+          .filter(x => (x.status === "plan" || x.status === "stream") && (parseMs(x.start) || 0) > now)
+          .map(x => ({ id: "my:" + x.id, title: x.title, venue: x.venue, start: x.start, timeInfo: x.seat || "参戦予定", status: x.status }));
+        if (activeLives.length) return activeLives.sort((a, b) => (parseMs(a.start) || 0) - (parseMs(b.start) || 0));
+        return getUpcomingSchedules().map(x => ({ ...x, status: "plan" }));
+      }
+      function rebuildTargetSelect() {
+        const pool = getCountdownItems(), prev = targetSelect.value;
+        if (!pool.length) {
+          targetSelect.innerHTML = `<option value="">開催予定の公演はありません</option>`;
+          return;
+        }
+        targetSelect.innerHTML = pool.map(ev => `<option value="${esc(ev.id)}">${esc(ev.title)} [${esc(ev.venue)}]</option>`).join("");
+        if (pool.some(e => e.id === prev)) targetSelect.value = prev;
+        else targetSelect.value = pool[0].id;
+      }
+      function tick() {
+        const now = Date.now(), pool = getCountdownItems();
+        if (!manual && pool.length) {
+          if (!pool.some(e => e.id === targetSelect.value)) rebuildTargetSelect();
+        }
+        const cur = pool.find(e => e.id === targetSelect.value) || pool[0];
+        if (!cur) {
+          document.getElementById("venuePill").textContent = "ARENA STAGE";
+          document.getElementById("bannerTitle").textContent = "NEXT LIVE";
+          document.getElementById("bannerSub").textContent = "開催予定の公演はありません";
+          document.getElementById("targetClock").textContent = "開演予定: --";
+          document.getElementById("cdDays").textContent = document.getElementById("cdHours").textContent = document.getElementById("cdMins").textContent = document.getElementById("cdSecs").textContent = "00";
+          document.getElementById("liveBadge").textContent = "STANDBY";
+          return;
+        }
+        updateVenueBackground(cur.venue);
+        document.getElementById("venuePill").textContent = `${cur.venue} · ${cur.status === "stream" ? "STREAMING" : "ARENA STAGE"}`;
+        document.getElementById("bannerTitle").textContent = cur.venue.toUpperCase();
+        document.getElementById("bannerSub").textContent = `${cur.title} · ${cur.timeInfo || "LIVE HUB"}`;
+        const target = parseMs(cur.start);
+        document.getElementById("targetClock").textContent = "開演予定: " + new Date(target).toLocaleString("ja-JP", { year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
+        const diff = target - now, dEl = document.getElementById("cdDays"), hEl = document.getElementById("cdHours"), mEl = document.getElementById("cdMins"), sEl = document.getElementById("cdSecs"), badgeEl = document.getElementById("liveBadge");
+        if (diff <= 0) {
+          renderSchedule();
+          rebuildTargetSelect();
+          return;
+        }
+        const sec = Math.floor(diff / 1000);
+        dEl.textContent = String(Math.floor(sec / 86400)).padStart(2, "0"); hEl.textContent = String(Math.floor((sec % 86400) / 3600)).padStart(2, "0");
+        mEl.textContent = String(Math.floor((sec % 3600) / 60)).padStart(2, "0"); sEl.textContent = String(sec % 60).padStart(2, "0");
+        badgeEl.textContent = manual ? "MANUAL" : "AUTO SYNC";
+      }
+      targetSelect.addEventListener("change", () => { manual = true; tick(); });
+
+      function renderLiveMgr() {
+        myLives.sort((a, b) => (parseMs(a.start) || 0) - (parseMs(b.start) || 0));
+        const planCnt = myLives.filter(e => e.status === "plan" || e.status === "stream").length, doneCnt = myLives.filter(e => e.status === "done").length;
+        const totalCost = myLives.reduce((acc, e) => acc + (Number(e.cost) || 0), 0);
+        document.getElementById("kpiLivePlan").textContent = String(planCnt); document.getElementById("kpiLiveDone").textContent = String(doneCnt);
+        document.getElementById("kpiLiveTotal").textContent = String(myLives.length); document.getElementById("kpiLiveCost").textContent = "¥" + totalCost.toLocaleString("ja-JP");
+        const filtered = myLives.filter(ev => liveFilter === "upcoming" ? (ev.status === "plan" || ev.status === "stream") : liveFilter === "done" ? ev.status === "done" : true);
+        document.getElementById("liveMgrCountNote").textContent = `${filtered.length} / ${myLives.length}件`;
+        if (!filtered.length) { liveMgrBody.innerHTML = `<div class="sched-card">まだ登録がありません。詳細追加から追加して下さい。</div>`; return; }
+        liveMgrBody.innerHTML = filtered.map(ev => {
+          const ms = parseMs(ev.start), dateStr = Number.isNaN(ms) ? esc(ev.start) : new Date(ms).toLocaleString("ja-JP", { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
+          const st = ev.status || "plan", stClass = st === "done" ? "st-done" : st === "stream" ? "st-stream" : st === "skip" ? "st-skip" : "st-plan";
+          return `<div class="sched-card"><div class="sched-top"><span>${dateStr}</span><div class="badge-row"><span class="venue-badge">${esc(ev.venue)}</span><select class="status-select ${stClass}" data-live-status="${esc(ev.id)}"><option value="plan" ${st === "plan" ? "selected" : ""}>参戦予定</option><option value="stream" ${st === "stream" ? "selected" : ""}>配信視聴</option><option value="done" ${st === "done" ? "selected" : ""}>参戦済</option><option value="skip" ${st === "skip" ? "selected" : ""}>見送り</option></select></div></div><div class="sched-title">${esc(ev.title)}</div><div class="sched-bottom"><div class="meta-tags">${ev.seat ? `<span class="meta-chip">座席: ${esc(ev.seat)}</span>` : ""}${Number(ev.cost) > 0 ? `<span class="meta-chip">¥${Number(ev.cost).toLocaleString("ja-JP")}</span>` : ""}</div><div class="badge-row"><button type="button" class="btn-mini" data-edit-live="${esc(ev.id)}">編集</button><button type="button" class="btn-mini danger" data-del-live="${esc(ev.id)}">削除</button></div></div>${ev.memo ? `<div class="memo-box">${esc(ev.memo)}</div>` : ""}</div>`;
+        }).join("");
+      }
+
+      document.getElementById("liveQuickForm").addEventListener("submit", async (e) => { e.preventDefault(); await upsertLive({ id: "l_" + Date.now(), title: document.getElementById("lqTitle").value.trim(), venue: document.getElementById("lqVenue").value.trim(), start: document.getElementById("lqStart").value, status: "plan", seat: "", cost: 0, memo: "" }); e.target.reset(); });
+      document.getElementById("toggleLiveFormBtn").addEventListener("click", () => { liveForm.reset(); document.getElementById("liveEditId").value = ""; liveForm.classList.toggle("is-open"); });
+      document.getElementById("cancelLiveFormBtn").addEventListener("click", () => liveForm.classList.remove("is-open"));
+      liveForm.addEventListener("submit", async (e) => { e.preventDefault(); await upsertLive({ id: document.getElementById("liveEditId").value || "l_" + Date.now(), title: document.getElementById("liveTitle").value.trim(), venue: document.getElementById("liveVenue").value.trim(), start: document.getElementById("liveStart").value, status: document.getElementById("liveStatus").value, seat: document.getElementById("liveSeat").value.trim(), cost: Number(document.getElementById("liveCost").value) || 0, memo: document.getElementById("liveMemo").value.trim() }); liveForm.classList.remove("is-open"); });
+      document.getElementById("liveFilterTabs").addEventListener("click", (e) => { const btn = e.target.closest("[data-filter]"); if (!btn) return; liveFilter = btn.dataset.filter; document.querySelectorAll("#liveFilterTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn)); renderLiveMgr(); });
+      liveMgrBody.addEventListener("change", async (e) => { const sel = e.target.closest("[data-live-status]"); if (!sel) return; const ev = myLives.find(x => x.id === sel.dataset.liveStatus); if (ev) await upsertLive({ ...ev, status: sel.value }); });
+      liveMgrBody.addEventListener("click", async (e) => {
+        const editBtn = e.target.closest("[data-edit-live]");
+        if (editBtn) { const ev = myLives.find(x => x.id === editBtn.dataset.editLive); if (!ev) return; document.getElementById("liveEditId").value = ev.id; document.getElementById("liveTitle").value = ev.title; document.getElementById("liveVenue").value = ev.venue; document.getElementById("liveStart").value = (ev.start || "").slice(0, 16); document.getElementById("liveStatus").value = ev.status; document.getElementById("liveSeat").value = ev.seat; document.getElementById("liveCost").value = ev.cost || ""; document.getElementById("liveMemo").value = ev.memo; liveForm.classList.add("is-open"); return; }
+        const delBtn = e.target.closest("[data-del-live]"); if (delBtn) await deleteLive(delBtn.dataset.delLive);
+      });
+
+      function formatResultRemain(dtStr) {
+        const ms = parseMs(dtStr); if (Number.isNaN(ms)) return "";
+        const label = new Date(ms).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        const diff = ms - Date.now(); if (diff <= 0) return `当落 ${label}（発表済）`;
+        const hrs = Math.floor(diff / 3600000);
+        return `当落 ${label}（あと${Math.floor(hrs / 24) > 0 ? Math.floor(hrs / 24) + "日" : ""}${hrs % 24}時間）`;
+      }
+      function renderTickets() {
+        const decided = myTickets.filter(t => t.status === "win" || t.status === "lose"), wins = myTickets.filter(t => t.status === "win").length, waits = myTickets.filter(t => t.status === "wait" || t.status === "plan").length;
+        document.getElementById("kpiLotTotal").textContent = String(myTickets.length); document.getElementById("kpiLotWin").textContent = String(wins);
+        document.getElementById("kpiLotRate").textContent = decided.length ? Math.round((wins / decided.length) * 100) + "%" : "--%"; document.getElementById("kpiLotWait").textContent = String(waits);
+        const filtered = myTickets.filter(t => lotFilter === "wait" ? (t.status === "wait" || t.status === "plan") : lotFilter === "win" ? t.status === "win" : lotFilter === "lose" ? t.status === "lose" : true);
+        document.getElementById("lotCountNote").textContent = `${filtered.length} / ${myTickets.length}件`;
+        if (!filtered.length) { lotteryBody.innerHTML = `<div class="sched-card">抽選データがありません。詳細追加から追加して下さい。</div>`; return; }
+        lotteryBody.innerHTML = filtered.map(t => {
+          const st = t.status || "wait", stClass = st === "win" ? "lt-win" : st === "lose" ? "lt-lose" : st === "plan" ? "lt-plan" : "lt-wait", resText = formatResultRemain(t.resultDate);
+          return `<div class="sched-card"><div class="sched-top"><span>${esc(t.round)}</span><div class="badge-row">${t.venue ? `<span class="venue-badge">${esc(t.venue)}</span>` : ""}<select class="status-select ${stClass}" data-lot-status="${esc(t.id)}"><option value="plan" ${st === "plan" ? "selected" : ""}>申込予定</option><option value="wait" ${st === "wait" ? "selected" : ""}>結果待ち</option><option value="win" ${st === "win" ? "selected" : ""}>当選</option><option value="lose" ${st === "lose" ? "selected" : ""}>落選</option></select></div></div><div class="sched-title">${esc(t.event)}</div><div class="sched-bottom"><div class="meta-tags">${resText ? `<span class="meta-chip">${esc(resText)}</span>` : ""}${t.memo ? `<span class="meta-chip">${esc(t.memo)}</span>` : ""}</div><div class="badge-row">${st === "win" ? `<button type="button" class="btn-mini win-copy" data-copy-lot="${esc(t.id)}">参戦に追加</button>` : ""}<button type="button" class="btn-mini" data-edit-lot="${esc(t.id)}">編集</button><button type="button" class="btn-mini danger" data-del-lot="${esc(t.id)}">削除</button></div></div></div>`;
+        }).join("");
+      }
+
+      document.getElementById("lotQuickForm").addEventListener("submit", async (e) => { e.preventDefault(); await upsertTicket({ id: "t_" + Date.now(), round: document.getElementById("tqRound").value.trim(), event: document.getElementById("tqEvent").value.trim(), venue: "", liveDate: "", resultDate: document.getElementById("tqResult").value, status: "wait", memo: "" }); e.target.reset(); });
+      document.getElementById("toggleLotFormBtn").addEventListener("click", () => { lotForm.reset(); document.getElementById("lotEditId").value = ""; lotForm.classList.toggle("is-open"); });
+      document.getElementById("cancelLotFormBtn").addEventListener("click", () => lotForm.classList.remove("is-open"));
+      lotForm.addEventListener("submit", async (e) => { e.preventDefault(); await upsertTicket({ id: document.getElementById("lotEditId").value || "t_" + Date.now(), round: document.getElementById("lotRound").value.trim(), event: document.getElementById("lotEvent").value.trim(), venue: document.getElementById("lotVenue").value.trim(), liveDate: document.getElementById("lotLiveDate").value, resultDate: document.getElementById("lotResultDate").value, status: document.getElementById("lotStatus").value, memo: document.getElementById("lotMemo").value.trim() }); lotForm.classList.remove("is-open"); });
+      document.getElementById("lotFilterTabs").addEventListener("click", (e) => { const btn = e.target.closest("[data-filter]"); if (!btn) return; lotFilter = btn.dataset.filter; document.querySelectorAll("#lotFilterTabs .tab-btn").forEach(b => b.classList.toggle("active", b === btn)); renderTickets(); });
+      lotteryBody.addEventListener("change", async (e) => { const sel = e.target.closest("[data-lot-status]"); if (!sel) return; const t = myTickets.find(x => x.id === sel.dataset.lotStatus); if (t) await upsertTicket({ ...t, status: sel.value }); });
+      lotteryBody.addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest("[data-copy-lot]");
+        if (copyBtn) { const t = myTickets.find(x => x.id === copyBtn.dataset.copyLot); if (!t) return; await upsertLive({ id: "l_" + Date.now(), title: t.event, venue: t.venue || "会場未定", start: t.liveDate || new Date().toISOString().slice(0, 16), status: "plan", seat: "", cost: 0, memo: `${t.round} 当選分` }); document.getElementById("sec-live-mgr").scrollIntoView({ behavior: "smooth" }); return; }
+        const editBtn = e.target.closest("[data-edit-lot]");
+        if (editBtn) { const t = myTickets.find(x => x.id === editBtn.dataset.editLot); if (!t) return; document.getElementById("lotEditId").value = t.id; document.getElementById("lotRound").value = t.round; document.getElementById("lotEvent").value = t.event; document.getElementById("lotVenue").value = t.venue; document.getElementById("lotLiveDate").value = (t.liveDate || "").slice(0, 16); document.getElementById("lotResultDate").value = (t.resultDate || "").slice(0, 16); document.getElementById("lotStatus").value = t.status; document.getElementById("lotMemo").value = t.memo; lotForm.classList.add("is-open"); return; }
+        const delBtn = e.target.closest("[data-del-lot]"); if (delBtn) await deleteTicket(delBtn.dataset.delLot);
+      });
+
+      const ITEMS = ["チケット", "身分証明書（顔写真付き）", "ペンライト", "推しメングッズ", "モバイルバッテリー", "双眼鏡", "防寒具", "飲み物"];
+      const ul = document.getElementById("checklist"), cnt = document.getElementById("checkCount"), bar = document.getElementById("checkBar");
+      function renderChecks() {
+        ul.innerHTML = "";
+        ITEMS.forEach((item, i) => {
+          const done = myChecks.includes(i), li = document.createElement("li");
+          const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "c" + i; cb.checked = done;
+          const lb = document.createElement("label"); lb.htmlFor = "c" + i; lb.textContent = item; if (done) lb.className = "done";
+          cb.addEventListener("change", async () => { const next = cb.checked ? [...new Set([...myChecks, i])] : myChecks.filter(x => x !== i); renderChecks(); await saveChecks(next); });
+          li.append(cb, lb); ul.appendChild(li);
+        });
+        const p = ITEMS.length ? Math.round((myChecks.length / ITEMS.length) * 100) : 0;
+        cnt.textContent = `達成率: ${p}% (${myChecks.length} / ${ITEMS.length})`; bar.style.width = p + "%";
+      }
+      document.getElementById("resetChecks").addEventListener("click", async () => { renderChecks(); await saveChecks([]); });
+
+      renderSchedule(); syncAuthUI(); loadData(); setInterval(tick, 250);
+
+      if (sb) {
+        sb.auth.onAuthStateChange(async (_event, session) => { currentUser = session?.user || null; syncAuthUI(); await loadData(); });
+      }
+    });
+  </script>
+</body>
+</html>
