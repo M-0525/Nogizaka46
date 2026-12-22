@@ -1,1 +1,1 @@
-# Nogizaka46
+# Nogizaka46 Live Details
