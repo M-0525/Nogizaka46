@@ -617,20 +617,15 @@
       <div id="licenseCreditsList"></div>
       <!-- ライセンス表記の最後の行 -->
   </div>  <!-- ← この閉じタグの後ろに置く -->
- <style id="m0525-footer-style">
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background-color: #140826 !important;
-  }
+<style id="m0525-footer-style">
   .m0525-footer-bar {
     position: relative !important;
     z-index: 20 !important;
     display: block !important;
     width: 100% !important;
-    margin: 20px 0 0 0 !important;
-    padding: 18px 16px 48px 16px !important;
-    background: linear-gradient(180deg, rgba(28, 10, 56, 0.96), rgba(15, 5, 32, 1)) !important;
+    margin: 0 !important;
+    padding: 16px 16px 20px 16px !important;
+    background: #140826 !important;
     border-top: 1px solid rgba(168, 85, 247, 0.35) !important;
     color: #f3e8ff !important;
     text-align: center !important;
@@ -638,6 +633,16 @@
     font-weight: 700 !important;
     letter-spacing: 0.12em !important;
     box-sizing: border-box !important;
+  }
+  .m0525-footer-bar::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 100vh !important;
+    background: #140826 !important;
+    pointer-events: none !important;
   }
 </style>
 <div class="m0525-footer-bar">©2026 M-0525⊿</div>
